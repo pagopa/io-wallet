@@ -212,11 +212,22 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUserHeader"
       requestBody:
+        description: >-
+          Preferred format is application/json with an object carrying the
+          signed assertion. text/plain with the raw signed assertion is the
+          legacy format, kept for backward compatibility.
         content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttestationAssertionBody"
           text/plain:
             schema:
               $ref: "#/components/schemas/CreateWalletInstanceAttestationBody"
       responses:
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
         "200":
           description: Wallet Instance Attestation
           content:
@@ -274,11 +285,22 @@ paths:
       parameters:
         - $ref: "#/components/parameters/XUserHeader"
       requestBody:
+        description: >-
+          Preferred format is application/json with an object carrying the
+          signed assertion. text/plain with the raw signed assertion is the
+          legacy format, kept for backward compatibility.
         content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttestationAssertionBody"
           text/plain:
             schema:
               $ref: "#/components/schemas/CreateKeyAttestationBody"
       responses:
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
         "200":
           description: Key Attestation
           content:
@@ -411,6 +433,15 @@ components:
         is_renewal:
           type: boolean
           default: false
+    AttestationAssertionBody:
+      type: object
+      required:
+        - assertion
+      properties:
+        assertion:
+          type: string
+          minLength: 1
+          description: Signed assertion JWT
     CreateWalletInstanceAttestationBody:
       type: string
       minLength: 1
@@ -507,6 +538,12 @@ components:
             $ref: "#/components/schemas/ProblemJson"
     BadRequest:
       description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ProblemJson"
+    UnsupportedMediaType:
+      description: Content-Type is missing or not supported
       content:
         application/json:
           schema:
