@@ -18,11 +18,11 @@ cleanupUnusedCatalogs: true
 
 linkWorkspacePackages: true
 
-onlyBuiltDependencies:
-  - azure-functions-core-tools
-  - cbor-extract
-  - esbuild
-  - protobufjs
+allowBuilds:
+  azure-functions-core-tools: true
+  cbor-extract: true
+  esbuild: true
+  protobufjs: true
 
 packageExtensions:
   "@azure/functions-opentelemetry-instrumentation":
