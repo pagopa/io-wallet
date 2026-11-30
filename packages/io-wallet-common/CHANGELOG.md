@@ -1,5 +1,11 @@
 # io-wallet-common
 
+## 1.8.0
+
+### Minor Changes
+
+- 7aca3a7: Updated pnpm to 12.23.0
+
 ## 1.7.2
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # io-wallet-user-func
 
+## 5.3.0
+
+### Minor Changes
+
+- 7aca3a7: Updated pnpm to 12.23.0
+
+### Patch Changes
+
+- Updated dependencies [7aca3a7]
+  - io-wallet-common@1.8.0
+
 ## 5.2.7
 
 ### Patch Changes

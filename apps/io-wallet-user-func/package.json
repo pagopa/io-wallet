@@ -1,6 +1,6 @@
 {
   "name": "io-wallet-user-func",
-  "version": "5.2.7",
+  "version": "5.3.0",
   "private": true,
   "scripts": {
     "build": "tsup-node",
