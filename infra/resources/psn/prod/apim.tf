@@ -172,7 +172,7 @@ module "apim" {
 
 module "apim_roles" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = module.apim.principal_id
   subscription_id = data.azurerm_subscription.current.subscription_id

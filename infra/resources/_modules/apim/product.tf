@@ -1,6 +1,4 @@
-module "apim_v2_wallet_support_product" {
-  source = "github.com/pagopa/terraform-azurerm-v4//api_management_product?ref=v1.0.0"
-
+resource "azurerm_api_management_product" "wallet_support" {
   product_id   = format("%s-wallet-support-api", var.project_legacy)
   display_name = "IO WALLET SUPPORT API"
   description  = "Product containing APIs for Wallet Support Assistance"
@@ -13,9 +11,7 @@ module "apim_v2_wallet_support_product" {
   approval_required     = false
 }
 
-module "apim_v2_wallet_pdnd_product" {
-  source = "github.com/pagopa/terraform-azurerm-v4//api_management_product?ref=v1.0.0"
-
+resource "azurerm_api_management_product" "wallet_pdnd" {
   product_id   = format("%s-wallet-pdnd-api", var.project_legacy)
   display_name = "IO WALLET PDND TOKEN-PROTECTED APIs"
   description  = "Product containing APIs that must be called using the PDND token for authentication"
