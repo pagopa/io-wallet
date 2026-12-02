@@ -426,6 +426,88 @@ describe("CreateWalletInstanceHandler", () => {
     expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
   });
 
+  const walletInstanceId = "wallet-instance-id" as NonEmptyString;
+  const batchPatch = vi.fn(() => TE.right(undefined));
+
+  const createWalletInstance = (isRenewal?: boolean) =>
+    CreateWalletInstanceHandler({
+      attestationService: mockAttestationService,
+      credentialRepository,
+      input: {
+        ...H.request("https://wallet-provider.example.org"),
+        body:
+          isRenewal === undefined
+            ? walletInstanceRequest
+            : { ...walletInstanceRequest, is_renewal: isRenewal },
+        method: "POST",
+      },
+      inputDecoder: H.HttpRequest,
+      logger,
+      nonceRepository,
+      queueClient,
+      statusListAllocator,
+      walletInstanceRepository: {
+        ...walletInstanceRepository,
+        batchPatch,
+        getValidByUserIdExcludingOne: () =>
+          TE.right(
+            O.some([
+              {
+                createdAt: new Date(),
+                deviceDetails: { platform: "ios" },
+                hardwareKey: iOSMockData.hardwareKey,
+                id: walletInstanceId,
+                isRevoked: false,
+                signCount: 0,
+                userId: mockFiscalCode,
+              },
+            ]),
+          ),
+      },
+    })();
+
+  it("should revoke credentials when is_renewal is false", async () => {
+    await expect(createWalletInstance(false)).resolves.toMatchObject({
+      right: expect.objectContaining({
+        statusCode: 204,
+      }),
+    });
+
+    expect(batchPatch).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: walletInstanceId })],
+      mockFiscalCode,
+    );
+    expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
+  });
+
+  it("should revoke credentials when is_renewal is omitted", async () => {
+    await expect(createWalletInstance()).resolves.toMatchObject({
+      right: expect.objectContaining({
+        statusCode: 204,
+      }),
+    });
+
+    expect(batchPatch).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: walletInstanceId })],
+      mockFiscalCode,
+    );
+    expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
+  });
+
+  it("should skip credential revocation when is_renewal is true", async () => {
+    await expect(createWalletInstance(true)).resolves.toMatchObject({
+      right: expect.objectContaining({
+        statusCode: 204,
+      }),
+    });
+
+    expect(batchPatch).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: walletInstanceId })],
+      mockFiscalCode,
+    );
+    expect(revokeAllCredentialsSpy).not.toHaveBeenCalled();
+  });
+
   it("should return a 204 HTTP response when revokeAllCredentials fails", async () => {
     const walletInstanceRepositoryWithOldValidWalletInstance: WalletInstanceRepository =
       {
