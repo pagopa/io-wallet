@@ -3,7 +3,7 @@ module "admins_roles" {
   for_each = var.admin_ids
 
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = each.value
   subscription_id = var.subscription_id

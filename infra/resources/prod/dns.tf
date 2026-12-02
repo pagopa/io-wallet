@@ -6,10 +6,9 @@ resource "azurerm_private_dns_zone" "internal_wallet_io_pagopa_it" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "vnet_common_internal_wallet_io_pagopa_it" {
-  name                  = data.azurerm_virtual_network.vnet_common_itn.name
-  resource_group_name   = azurerm_private_dns_zone.internal_wallet_io_pagopa_it.resource_group_name
-  virtual_network_id    = data.azurerm_virtual_network.vnet_common_itn.id
-  private_dns_zone_name = azurerm_private_dns_zone.internal_wallet_io_pagopa_it.name
+  name                = data.azurerm_virtual_network.vnet_common_itn.name
+  private_dns_zone_id = azurerm_private_dns_zone.internal_wallet_io_pagopa_it.id
+  virtual_network_id  = data.azurerm_virtual_network.vnet_common_itn.id
 }
 
 resource "azurerm_dns_txt_record" "wallet_io_pagopa_it" {

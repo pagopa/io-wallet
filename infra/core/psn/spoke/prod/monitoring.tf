@@ -19,9 +19,9 @@ resource "azurerm_log_analytics_workspace" "this" {
   location            = local.environment.location
   resource_group_name = azurerm_resource_group.monitoring.name
 
-  retention_in_days          = 90
-  internet_ingestion_enabled = false
-  internet_query_enabled     = false
+  retention_in_days              = 90
+  internet_ingestion_access_type = "Disabled"
+  internet_query_access_type     = "Disabled"
 
   tags = local.tags
 }
@@ -40,7 +40,7 @@ resource "azurerm_application_insights" "this" {
   application_type = "other"
   workspace_id     = azurerm_log_analytics_workspace.this.id
 
-  disable_ip_masking         = true
+  ip_masking_enabled         = false
   internet_ingestion_enabled = false
   internet_query_enabled     = false
 

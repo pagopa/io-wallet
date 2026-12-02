@@ -17,8 +17,6 @@ locals {
   # this project points to them (westeurope)
   project_legacy = "${local.environment.prefix}-${local.environment.env_short}"
 
-  secondary_location = "spaincentral"
-
   wallet_dns_zone = {
     name                = "wallet.io.pagopa.it"
     resource_group_name = "io-p-rg-external"

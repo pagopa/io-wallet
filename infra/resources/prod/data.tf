@@ -11,17 +11,6 @@ data "azurerm_virtual_network" "vnet_common_itn" {
   resource_group_name = "${local.project}-common-rg-01"
 }
 
-data "azurerm_subnet" "pep" {
-  name                 = "${local.project}-pep-snet-01"
-  virtual_network_name = data.azurerm_virtual_network.vnet_common_itn.name
-  resource_group_name  = data.azurerm_virtual_network.vnet_common_itn.resource_group_name
-}
-
-data "azurerm_private_dns_zone" "privatelink_documents" {
-  name                = "privatelink.documents.azure.com"
-  resource_group_name = data.azurerm_resource_group.weu_common.name
-}
-
 data "azuread_group" "wallet_admins" {
   display_name = format("%s-%s-adgroup-wallet-admins", local.environment.prefix, local.environment.env_short)
 }
@@ -43,15 +32,6 @@ data "azurerm_key_vault_secret" "notification_slack" {
 data "azurerm_key_vault_secret" "notification_email" {
   name         = "email-wallet"
   key_vault_id = module.key_vaults.key_vault_wallet.id
-}
-
-data "azurerm_monitor_action_group" "io" {
-  name                = "ioperror"
-  resource_group_name = data.azurerm_resource_group.weu_common.name
-}
-
-data "azuread_service_principal" "psn_app_id" {
-  display_name = "${local.environment.prefix}-${local.environment.env_short}-psn-hsm-01"
 }
 
 data "azurerm_user_assigned_identity" "infra_cd_id" {
