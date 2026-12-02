@@ -429,13 +429,16 @@ describe("CreateWalletInstanceHandler", () => {
   const walletInstanceId = "wallet-instance-id" as NonEmptyString;
   const batchPatch = vi.fn(() => TE.right(undefined));
 
-  const createWalletInstance = (isRenewal: boolean) =>
+  const createWalletInstance = (isRenewal?: boolean) =>
     CreateWalletInstanceHandler({
       attestationService: mockAttestationService,
       credentialRepository,
       input: {
         ...H.request("https://wallet-provider.example.org"),
-        body: { ...walletInstanceRequest, is_renewal: isRenewal },
+        body:
+          isRenewal === undefined
+            ? walletInstanceRequest
+            : { ...walletInstanceRequest, is_renewal: isRenewal },
         method: "POST",
       },
       inputDecoder: H.HttpRequest,
@@ -470,6 +473,20 @@ describe("CreateWalletInstanceHandler", () => {
       }),
     });
 
+    expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
+  });
+
+  it("should revoke credentials when is_renewal is omitted", async () => {
+    await expect(createWalletInstance()).resolves.toMatchObject({
+      right: expect.objectContaining({
+        statusCode: 204,
+      }),
+    });
+
+    expect(batchPatch).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: walletInstanceId })],
+      mockFiscalCode,
+    );
     expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
   });
 
