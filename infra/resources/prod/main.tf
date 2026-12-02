@@ -82,34 +82,6 @@ module "monitoring" {
   tags = local.tags
 }
 
-module "cosmos" {
-  source = "../_modules/cosmos"
-
-  environment = merge(local.environment,
-    {
-      domain          = ""
-      environment     = local.environment.env_short
-      name            = "wallet"
-      instance_number = "02"
-    }
-  )
-  secondary_location  = local.secondary_location
-  resource_group_name = data.azurerm_resource_group.wallet.name
-
-  private_endpoint_subnet_id = data.azurerm_subnet.pep.id
-  private_link_documents_id  = data.azurerm_private_dns_zone.privatelink_documents.id
-
-  action_group_ids = [
-    module.monitoring.action_group_wallet.id,
-    data.azurerm_monitor_action_group.io.id
-  ]
-
-  user_assigned_managed_identity_id = module.ids.psn_identity.id
-  psn_service_principal_id          = data.azuread_service_principal.psn_app_id.client_id
-
-  tags = local.tags
-}
-
 module "apim_itn" {
   source = "../_modules/apim"
 
