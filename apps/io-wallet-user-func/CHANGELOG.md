@@ -1,5 +1,11 @@
 # io-wallet-user-func
 
+## 5.3.1
+
+### Patch Changes
+
+- af637df: Skip credential revocation during wallet instance renewal.
+
 ## 5.3.0
 
 ### Minor Changes
