@@ -121,7 +121,7 @@ export const CreateWalletInstanceHandler = H.of((req: H.HttpRequest) =>
               ),
             ),
             RTE.chainW((hasRevokedOldWalletInstances) =>
-              hasRevokedOldWalletInstances
+              hasRevokedOldWalletInstances && !walletInstanceRequest.isRenewal
                 ? pipe(
                     walletInstanceRequest.fiscalCode,
                     revokeAllCredentials,
