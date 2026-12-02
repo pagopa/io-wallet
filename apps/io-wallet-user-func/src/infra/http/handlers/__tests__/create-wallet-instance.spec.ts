@@ -473,6 +473,10 @@ describe("CreateWalletInstanceHandler", () => {
       }),
     });
 
+    expect(batchPatch).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: walletInstanceId })],
+      mockFiscalCode,
+    );
     expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
   });
 
