@@ -26,7 +26,7 @@ describe("CreateWalletInstanceHandler", () => {
     fiscal_code: mockFiscalCode,
     hardware_key_tag: keyId,
     key_attestation: attestation,
-    nonce: nonce,
+    nonce,
   };
 
   const deleteNonceSpy = vi.fn<NonceRepository["delete"]>(() =>
