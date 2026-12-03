@@ -215,10 +215,10 @@ describe("CreateWalletInstanceHandler", () => {
     expect(sendMessageSpy).not.toHaveBeenCalled();
   });
 
-  it("should return a 204 HTTP response and consume the nonce when the request contains `nonce`", async () => {
+  it("should return a 204 HTTP response and consume the nonce when the request contains only `challenge`", async () => {
     const req = {
       ...H.request("https://wallet-provider.example.org"),
-      body: walletInstanceRequest,
+      body: walletInstanceRequestWithChallenge,
       method: "POST",
     };
     const handler = CreateWalletInstanceHandler({
