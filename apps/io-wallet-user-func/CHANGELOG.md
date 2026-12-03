@@ -1,5 +1,11 @@
 # io-wallet-user-func
 
+## 5.4.0
+
+### Minor Changes
+
+- b37a6d9: Added `nonce` request parameter to the wallet instance creation API and deprecated `challenge`. Exactly one of the two must be provided.
+
 ## 5.3.1
 
 ### Patch Changes
