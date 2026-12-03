@@ -36,10 +36,7 @@
                 return raw;
             }
             try {
-                var root = Newtonsoft.Json.Linq.JToken.Parse(raw) as Newtonsoft.Json.Linq.JObject;
-                if (root == null) {
-                    return &quot;&quot;;
-                }
+                var root = Newtonsoft.Json.Linq.JObject.Parse(raw);
                 var token = root[&quot;assertion&quot;];
                 if (token == null || token.Type.ToString() != &quot;String&quot;) {
                     return &quot;&quot;;
