@@ -1,0 +1,70 @@
+<policies>
+    <inbound>
+        <base />
+        <!-- Normalized media type: parameters after the first ';' dropped, trimmed, lower-case. -->
+        <set-variable name="attestationMediaType" value="@{
+            var raw = context.Request.Headers.GetValueOrDefault(&quot;Content-Type&quot;, &quot;&quot;);
+            var semicolon = raw.IndexOf(';');
+            if (semicolon >= 0) {
+                raw = raw.Substring(0, semicolon);
+            }
+            return raw.Trim().ToLowerInvariant();
+        }" />
+        <choose>
+            <when condition="@{
+                var mediaType = (string)context.Variables[&quot;attestationMediaType&quot;];
+                return mediaType != &quot;application/json&quot; &amp;&amp; mediaType != &quot;text/plain&quot;;
+            }">
+                <return-response>
+                    <set-status code="415" reason="Unsupported Media Type" />
+                    <set-header name="Content-Type" exists-action="override">
+                        <value>application/json</value>
+                    </set-header>
+                    <set-body>{"title":"Unsupported Media Type","status":415,"detail":"Content-Type must be application/json or text/plain"}</set-body>
+                </return-response>
+            </when>
+        </choose>
+        <!-- Read the raw body once; it is kept as a string until the rewrite below. -->
+        <set-variable name="attestationRawBody" value="@{
+            var body = context.Request.Body;
+            return body == null ? &quot;&quot; : body.As&lt;string>(preserveContent: true);
+        }" />
+        <!-- Assertion extraction: JSON requires an object with a string "assertion"; plain text is the raw body. Empty string means invalid. -->
+        <set-variable name="attestationAssertion" value="@{
+            var raw = (string)context.Variables[&quot;attestationRawBody&quot;];
+            if ((string)context.Variables[&quot;attestationMediaType&quot;] == &quot;text/plain&quot;) {
+                return raw;
+            }
+            try {
+                var root = Newtonsoft.Json.Linq.JObject.Parse(raw);
+                var token = root[&quot;assertion&quot;];
+                if (token == null || token.Type.ToString() != &quot;String&quot;) {
+                    return &quot;&quot;;
+                }
+                return (string)token;
+            } catch (Exception) {
+                return &quot;&quot;;
+            }
+        }" />
+        <choose>
+            <when condition="@(string.IsNullOrWhiteSpace((string)context.Variables[&quot;attestationAssertion&quot;]))">
+                <return-response>
+                    <set-status code="400" reason="Bad Request" />
+                    <set-header name="Content-Type" exists-action="override">
+                        <value>application/json</value>
+                    </set-header>
+                    <set-body>{"title":"Bad Request","status":400,"detail":"A non-blank assertion is required"}</set-body>
+                </return-response>
+            </when>
+        </choose>
+        <set-header name="Content-Type" exists-action="override">
+            <value>application/json</value>
+        </set-header>
+        <set-body>@{
+            var newBody = new Newtonsoft.Json.Linq.JObject();
+            newBody["fiscal_code"] = (string)context.Variables["fiscalCode"];
+            newBody["assertion"] = (string)context.Variables["attestationAssertion"];
+            return newBody.ToString();
+        }</set-body>
+    </inbound>
+</policies>
