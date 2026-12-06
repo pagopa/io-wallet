@@ -3,7 +3,7 @@ import * as crypto from "crypto";
 /**
  * Minimal implementation of the OpenSSH signature format (SSHSIG) verification, equivalent to:
  * `ssh-keygen -Y verify -f allowed_signers -I <principal> -n <namespace> -s <signature> < <message>`
- * Only Ed25519 keys are supported.
+ * Only Ed25519 and ECDSA (NIST P-256, P-384 and P-521) keys are supported.
  * {@link https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig}
  * {@link https://man.openbsd.org/ssh-keygen#ALLOWED_SIGNERS}
  */
@@ -11,6 +11,39 @@ import * as crypto from "crypto";
 const MAGIC_PREAMBLE = "SSHSIG";
 const SIG_VERSION = 1;
 const ED25519_KEY_TYPE = "ssh-ed25519";
+/**
+ * Supported ECDSA key types, with the curve name of the key blob, the JWK curve, the hash algorithm of
+ * the signature and the size in bytes of a coordinate.
+ * {@link https://www.rfc-editor.org/rfc/rfc5656#section-6.2.1}
+ */
+const ECDSA_KEY_TYPES: Record<
+  string,
+  {
+    coordinateSize: number;
+    curveName: string;
+    hashAlgorithm: string;
+    jwkCurve: string;
+  }
+> = {
+  "ecdsa-sha2-nistp256": {
+    coordinateSize: 32,
+    curveName: "nistp256",
+    hashAlgorithm: "sha256",
+    jwkCurve: "P-256",
+  },
+  "ecdsa-sha2-nistp384": {
+    coordinateSize: 48,
+    curveName: "nistp384",
+    hashAlgorithm: "sha384",
+    jwkCurve: "P-384",
+  },
+  "ecdsa-sha2-nistp521": {
+    coordinateSize: 66,
+    curveName: "nistp521",
+    hashAlgorithm: "sha512",
+    jwkCurve: "P-521",
+  },
+};
 const SUPPORTED_HASH_ALGORITHMS = ["sha256", "sha512"];
 const ARMOR_BEGIN = "-----BEGIN SSH SIGNATURE-----";
 const ARMOR_END = "-----END SSH SIGNATURE-----";
@@ -169,6 +202,99 @@ const ed25519PublicKey = (publicKeyBlob: Buffer) => {
 };
 
 /**
+ * Converts an SSH ECDSA public key blob into a {@link crypto.KeyObject}.
+ * The blob contains the key type, the curve name and the uncompressed curve point.
+ * @param publicKeyBlob - The SSH public key blob.
+ * @returns the public key.
+ */
+const ecdsaPublicKey = (publicKeyBlob: Buffer) => {
+  const reader = new SshBufferReader(publicKeyBlob);
+  const keyType = reader.readString().toString("utf-8");
+  const curveName = reader.readString().toString("utf-8");
+  const point = reader.readString();
+  const params = ECDSA_KEY_TYPES[keyType];
+  if (
+    !params ||
+    curveName !== params.curveName ||
+    point.length !== 1 + 2 * params.coordinateSize ||
+    point[0] !== 0x04 ||
+    !reader.isAtEnd()
+  ) {
+    throw new Error(`Unsupported SSH public key type: ${keyType}`);
+  }
+  return crypto.createPublicKey({
+    format: "jwk",
+    key: {
+      crv: params.jwkCurve,
+      kty: "EC",
+      x: point.subarray(1, 1 + params.coordinateSize).toString("base64url"),
+      y: point.subarray(1 + params.coordinateSize).toString("base64url"),
+    },
+  });
+};
+
+/**
+ * Converts an SSH ECDSA signature, i.e. the r and s integers encoded as SSH mpints, into the
+ * IEEE P1363 format, i.e. r and s as unsigned big endian integers of the size of a coordinate.
+ * @param rawSignature - The SSH ECDSA signature.
+ * @param coordinateSize - The size in bytes of a coordinate of the curve.
+ * @returns the signature in IEEE P1363 format.
+ */
+const ecdsaSignatureToP1363 = (
+  rawSignature: Buffer,
+  coordinateSize: number,
+) => {
+  const reader = new SshBufferReader(rawSignature);
+  const toFixedSize = (mpint: Buffer) => {
+    const value = mpint.subarray(mpint.findIndex((byte) => byte !== 0));
+    if (mpint.every((byte) => byte === 0) || value.length > coordinateSize) {
+      throw new Error("Invalid SSH ECDSA signature");
+    }
+    return Buffer.concat([Buffer.alloc(coordinateSize - value.length), value]);
+  };
+  const r = toFixedSize(reader.readString());
+  const s = toFixedSize(reader.readString());
+  if (!reader.isAtEnd()) {
+    throw new Error("Invalid SSH ECDSA signature");
+  }
+  return Buffer.concat([r, s]);
+};
+
+/**
+ * Verifies a raw SSH signature of the given data with an allowed signer key.
+ * @param keyType - The key type of the allowed signer.
+ * @param publicKeyBlob - The SSH public key blob of the allowed signer.
+ * @param data - The signed data.
+ * @param rawSignature - The raw signature, i.e. the signature blob without the signature type.
+ * @returns true if the signature is valid, false otherwise.
+ */
+const verifyRawSignature = (
+  keyType: string,
+  publicKeyBlob: Buffer,
+  data: Buffer,
+  rawSignature: Buffer,
+) => {
+  if (keyType === ED25519_KEY_TYPE) {
+    return crypto.verify(
+      null,
+      data,
+      ed25519PublicKey(publicKeyBlob),
+      rawSignature,
+    );
+  }
+  const params = ECDSA_KEY_TYPES[keyType];
+  if (!params) {
+    throw new Error(`Unsupported SSH public key type: ${keyType}`);
+  }
+  return crypto.verify(
+    params.hashAlgorithm,
+    data,
+    { dsaEncoding: "ieee-p1363", key: ecdsaPublicKey(publicKeyBlob) },
+    ecdsaSignatureToP1363(rawSignature, params.coordinateSize),
+  );
+};
+
+/**
  * Decodes an armored SSH signature.
  * @param armoredSignature - The armored signature.
  * @returns the decoded signature fields.
@@ -260,10 +386,10 @@ export const verifySshSignature = ({
       crypto.createHash(signature.hashAlgorithm).update(message).digest(),
     ),
   ]);
-  const isValid = crypto.verify(
-    null,
+  const isValid = verifyRawSignature(
+    signer.keyType,
+    signer.publicKeyBlob,
     signedData,
-    ed25519PublicKey(signer.publicKeyBlob),
     rawSignature,
   );
   if (!isValid) {
