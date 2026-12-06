@@ -15,12 +15,17 @@ const GRAPHENEOS_SIGNATURE_NAMESPACE = "attestation keys";
 
 /**
  * Pinned GrapheneOS allowed_signers, published at https://grapheneos.org/allowed_signers and
- * https://github.com/GrapheneOS/grapheneos.org/blob/main/static/allowed_signers (verified on 2026-10-24).
- * When GrapheneOS rotates the key, the new allowed_signers is signed with the previous key
- * (https://grapheneos.org/allowed_signers.sig) and this value must be updated after verifying it.
+ * https://github.com/GrapheneOS/grapheneos.org/blob/main/static/allowed_signers (verified on 2026-12-06).
+ * It contains the new ECDSA P-521 key and the previous Ed25519 key, which GrapheneOS keeps until a
+ * new release reaches the Stable channel, so that the list is accepted when signed by either of them.
+ * When GrapheneOS rotates the key, the new allowed_signers is signed with the previous key, e.g. with the
+ * Ed25519 key at https://grapheneos.org/allowed_signers.ed25519.sig (namespace "factory images"), and this
+ * value must be updated after verifying it.
  */
-export const GRAPHENEOS_ALLOWED_SIGNERS =
-  "contact@grapheneos.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIUg/m5CoP83b0rfSCzYSVA4cw4ir49io5GPoxbgxdJE";
+export const GRAPHENEOS_ALLOWED_SIGNERS = [
+  "contact@grapheneos.org ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAAFnz739xXfxQWo8zmkThz7ZTDoVm+tVR+6CVzeB1Z4WyFNgShqgOyOejb+UqXvfs8XgCteyy3qVKRxeMY4MCMhrgHKm9da+uK5dw6Vvdu8jgTIObdwYHs2oc1+RWnzIKsg+XlCGdIHwkJ4jIvUWXyFd/oFDtxRbbUSVTCyg1QtcQyhkw==",
+  "contact@grapheneos.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIUg/m5CoP83b0rfSCzYSVA4cw4ir49io5GPoxbgxdJE",
+].join("\n");
 
 /**
  * Snapshot of the GrapheneOS verified boot key fingerprints published in the attestation compatibility
