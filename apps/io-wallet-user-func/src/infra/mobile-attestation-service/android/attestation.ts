@@ -14,6 +14,11 @@ import * as pkijs from "pkijs";
 
 import { CRL, validateIssuance, validateRevocation } from "@/certificates";
 
+import {
+  AOSP_AVB_TEST_KEYS,
+  MANUFACTURER_AVB_TEST_KEYS,
+} from "./avb-test-keys";
+
 /**
  * Key attestation extension data schema OID
  * https://developer.android.com/privacy-and-security/security-key-attestation#key_attestation_ext_schema
@@ -51,6 +56,13 @@ interface VerifyAttestationParams {
   bundleIdentifiers: string[];
   challenge: string;
   googlePublicKeys: string[];
+  /**
+   * Whether a verified OS is rejected when its verified boot key is a public test key, see
+   * {@link AOSP_AVB_TEST_KEYS} and {@link MANUFACTURER_AVB_TEST_KEYS}. It is enabled for the fresh key
+   * attestations accepted as integrity assertion proofs instead of Play Integrity only, so that the
+   * standard flow is unaffected. A self-signed OS is always checked against the blocklists.
+   */
+  rejectAvbTestKeys?: boolean;
   /**
    * Whether the app signing certificate digests are enforced for any verified boot state.
    * It is required for the fresh key attestations accepted as integrity assertion proofs, as they
@@ -408,6 +420,9 @@ const extractExtension = (certificate: X509Certificate, oid: string) => {
  * verified boot key is one of the official GrapheneOS ones, while no patch level is enforced.
  * The app signing certificate is the only app integrity proof for a self-signed OS, as the
  * Play Integrity app recognition verdict is not available, thus it is required in that case.
+ * An OS whose verified boot key is a public test key, either of AOSP or of a manufacturer, is rejected
+ * (see {@link checkAvbTestKeys}): always for a self-signed OS, and for a verified OS when
+ * {@link VerifyAttestationParams.rejectAvbTestKeys} is set, i.e. by the hardware key attestation fallback.
  * https://grapheneos.org/articles/attestation-compatibility-guide
  * @param attestationApplicationId - The attestation application id
  * @param rootOfTrust - The root of trust
@@ -446,17 +461,46 @@ const checkAppSigningAndBootState = (
     }
   }
 
+  const verifiedBootKey = Buffer.from(
+    rootOfTrust.verifiedBootKey.buffer,
+  ).toString("hex");
   if (isSelfSigned) {
-    const verifiedBootKey = Buffer.from(
-      rootOfTrust.verifiedBootKey.buffer,
-    ).toString("hex");
-    if (!attestationParams.trustedSelfSignedBootKeys?.has(verifiedBootKey)) {
-      return `VerifiedBootKey of the self-signed OS is not allowed: ${verifiedBootKey}`;
-    }
-    return undefined;
+    // The self-signed OS is only accepted by the hardware key attestation flow, so the blocklists are
+    // always enforced, also as a safeguard for the allowlists of other self-signed OS.
+    return (
+      checkAvbTestKeys("self-signed", verifiedBootKey) ??
+      (attestationParams.trustedSelfSignedBootKeys?.has(verifiedBootKey)
+        ? undefined
+        : `VerifiedBootKey of the self-signed OS is not allowed: ${verifiedBootKey}`)
+    );
   }
   if (rootOfTrust.verifiedBootState !== VERIFIED_BOOT_STATE_VERIFIED) {
     return `VerifiedBootState is not verified: ${rootOfTrust.verifiedBootState}`;
+  }
+  return attestationParams.rejectAvbTestKeys
+    ? checkAvbTestKeys("verified", verifiedBootKey)
+    : undefined;
+};
+
+/**
+ * Checks that the verified boot key isn't a public test key, see {@link AOSP_AVB_TEST_KEYS} and
+ * {@link MANUFACTURER_AVB_TEST_KEYS}: an OS signed with such a key can be replaced by anyone without
+ * changing the verified boot state, thus it isn't a secure device.
+ * @param os - The kind of OS, used in the reason of the failure
+ * @param verifiedBootKey - The hex encoded verified boot key
+ * @returns The reason of the failure, undefined if the key isn't a public test key
+ */
+const checkAvbTestKeys = (
+  os: "self-signed" | "verified",
+  verifiedBootKey: string,
+): string | undefined => {
+  const aospTestKey = AOSP_AVB_TEST_KEYS.get(verifiedBootKey);
+  if (aospTestKey) {
+    return `VerifiedBootKey of the ${os} OS is a public AOSP test key (${aospTestKey}): ${verifiedBootKey}`;
+  }
+  const manufacturerTestKey = MANUFACTURER_AVB_TEST_KEYS.get(verifiedBootKey);
+  if (manufacturerTestKey) {
+    return `VerifiedBootKey of the ${os} OS is a public manufacturer test key (${manufacturerTestKey}): ${verifiedBootKey}`;
   }
   return undefined;
 };

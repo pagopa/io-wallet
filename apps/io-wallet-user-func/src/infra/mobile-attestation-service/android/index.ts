@@ -59,6 +59,7 @@ export const validateAndroidAttestation = ({
   googlePublicKeys,
   httpRequestTimeout,
   nonce,
+  rejectAvbTestKeys,
   requireSignatureDigests,
   signatureDigests,
   trustedSelfSignedBootKeys,
@@ -70,6 +71,7 @@ export const validateAndroidAttestation = ({
   googlePublicKeys: string[];
   httpRequestTimeout: number;
   nonce: NonEmptyString;
+  rejectAvbTestKeys?: boolean;
   requireSignatureDigests?: boolean;
   signatureDigests?: string[];
   trustedSelfSignedBootKeys?: ReadonlySet<string>;
@@ -86,6 +88,7 @@ export const validateAndroidAttestation = ({
             bundleIdentifiers,
             challenge: nonce,
             googlePublicKeys,
+            rejectAvbTestKeys,
             requireSignatureDigests,
             signatureDigests,
             trustedSelfSignedBootKeys,
@@ -229,6 +232,7 @@ const validateKeyAttestationAssertion = (
         nonce: createHash("sha256")
           .update(params.clientData)
           .digest("hex") as NonEmptyString,
+        rejectAvbTestKeys: true,
         requireSignatureDigests: true,
         x509Chain,
       }),
