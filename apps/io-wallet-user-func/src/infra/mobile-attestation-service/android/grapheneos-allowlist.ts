@@ -14,13 +14,14 @@ const GRAPHENEOS_SIGNER_PRINCIPAL = "contact@grapheneos.org";
 const GRAPHENEOS_SIGNATURE_NAMESPACE = "attestation keys";
 
 /**
- * Pinned GrapheneOS allowed_signers, published at https://grapheneos.org/allowed_signers and
- * https://github.com/GrapheneOS/grapheneos.org/blob/main/static/allowed_signers (verified on 2026-12-06).
- * It contains the new ECDSA P-521 key and the previous Ed25519 key, which GrapheneOS keeps until a
- * new release reaches the Stable channel, so that the list is accepted when signed by either of them.
- * When GrapheneOS rotates the key, the new allowed_signers is signed with the previous key, e.g. with the
- * Ed25519 key at https://grapheneos.org/allowed_signers.ed25519.sig (namespace "factory images"), and this
- * value must be updated after verifying it.
+ * Pinned GrapheneOS allowed_signers, published at https://grapheneos.org/allowed_signers (verified on
+ * 2026-12-09). It contains the new ECDSA P-521 key, which signs the list since 2026-12-09, and the
+ * previous Ed25519 key, which GrapheneOS keeps until a new release reaches the Stable channel, so that the
+ * list is accepted when signed by either of them.
+ * When GrapheneOS rotates the key, the new allowed_signers is signed with the previous key, as described
+ * in the attestation compatibility guide: the current one is signed with the Ed25519 key at
+ * https://grapheneos.org/allowed_signers.ed25519.sig (namespace "allowed signers"), which is published on
+ * Bluesky, X and Mastodon. This value must be updated after verifying the new file.
  */
 export const GRAPHENEOS_ALLOWED_SIGNERS = [
   "contact@grapheneos.org ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAAFnz739xXfxQWo8zmkThz7ZTDoVm+tVR+6CVzeB1Z4WyFNgShqgOyOejb+UqXvfs8XgCteyy3qVKRxeMY4MCMhrgHKm9da+uK5dw6Vvdu8jgTIObdwYHs2oc1+RWnzIKsg+XlCGdIHwkJ4jIvUWXyFd/oFDtxRbbUSVTCyg1QtcQyhkw==",
@@ -29,12 +30,16 @@ export const GRAPHENEOS_ALLOWED_SIGNERS = [
 
 /**
  * Snapshot of the GrapheneOS verified boot key fingerprints published in the attestation compatibility
- * guide on 2026-10-23. It is only used as initial "last known good" list until the signed list is
+ * guide on 2026-12-09. It is only used as initial "last known good" list until the signed list is
  * downloaded and verified, its timestamp is 0 so that any signed list replaces it.
  */
 export const GRAPHENEOS_ALLOWLIST_SNAPSHOT = {
   timestamp: 0,
   verifiedBootKeys: [
+    "a9c30aad5ed07dbc8b0b0d2acba0285c511bdc86830ab78d49334fcfd15ad43a", // Pixel 11 Pro Fold
+    "304c28314919ed32bf0aaccbe20b1c4ab88f5a46b3585ee09825946c8e74ef24", // Pixel 11 Pro XL
+    "56593d128a1b547b22f325ac8c032cfc14defaaf60d27d5fcf002496a8e80d14", // Pixel 11 Pro
+    "3d107a0d540a4bc50c2f20835138d00b7e9738ad29b09c95d9a26f18e8a8aeb1", // Pixel 11
     "d8f879d10419eddc9fcda6280718be763f6bf12299e1f72df3ea8ad8a8eb7f80", // Pixel 10a
     "55a2d44103e56d5ec65496399c417987ba77730e6488fc60ba058d09fc3caee3", // Pixel 10 Pro Fold
     "141d7fc32af7958a416f2661b37cf6f27bfb376fb5ce616aeaa27a82c7a04f74", // Pixel 10 Pro XL
