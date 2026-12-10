@@ -23,6 +23,8 @@ const toHttpError = (e: Error): Error => {
     // TODO SIW-1482
     case "IntegrityCheckError":
       return new H.HttpConflictError(e.message);
+    case "InvalidNonceError":
+      return new H.HttpForbiddenError(e.message);
     case "ServiceUnavailable":
       return new H.HttpServiceUnavailableError(e.message);
     case "UnauthorizedError":

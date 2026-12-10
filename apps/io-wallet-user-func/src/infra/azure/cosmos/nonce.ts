@@ -1,9 +1,12 @@
 import { Container, Database } from "@azure/cosmos";
-import { pipe } from "fp-ts/lib/function";
+import * as E from "fp-ts/lib/Either";
 import * as TE from "fp-ts/lib/TaskEither";
-import { ServiceUnavailableError } from "io-wallet-common/error";
+import { EntityNotFoundError } from "io-wallet-common/error";
 
-import { toCosmosError } from "@/infra/azure/cosmos/errors";
+import {
+  CosmosNotFoundError,
+  toCosmosError,
+} from "@/infra/azure/cosmos/errors";
 import { NonceRepository } from "@/nonce";
 
 export class CosmosDbNonceRepository implements NonceRepository {
@@ -16,32 +19,22 @@ export class CosmosDbNonceRepository implements NonceRepository {
   /*
   This method is used for nonce validation.
   Instead of checking if the nonce exists and then deleting it, we delete it directly to ensure an atomic operation. The `delete` method used will return a 404 error if the item to be deleted does not exist.
-  Therefore, if the nonce does not exist, we will receive a 404 and thus the nonce will not be valid
+  The 404 is reported as an `EntityNotFoundError`: it is up to the use case to decide that this means the nonce is invalid.
   */
-  delete(nonce: string) {
-    return pipe(
-      TE.tryCatch(
-        async () => {
-          await this.#container.item(nonce, nonce).delete();
-        },
-        (error) => {
-          if (error instanceof Error && error.name === "TimeoutError") {
-            return new ServiceUnavailableError(
-              `The request to the database has timed out: ${error.message}`,
-            );
-          }
-          if (
-            typeof error === "object" &&
-            error !== null &&
-            "code" in error &&
-            error.code === 404
-          ) {
-            return new Error("Invalid nonce");
-          }
-          return new Error(`Error deleting nonce: ${error}`);
-        },
-      ),
-    );
+  delete(nonce: string): TE.TaskEither<Error, void> {
+    return async () => {
+      try {
+        await this.#container.item(nonce, nonce).delete();
+        return E.right(undefined);
+      } catch (e) {
+        const error = toCosmosError("Error deleting nonce")(e);
+        return E.left(
+          error instanceof CosmosNotFoundError
+            ? new EntityNotFoundError("Nonce not found")
+            : error,
+        );
+      }
+    };
   }
 
   insert(nonce: string) {

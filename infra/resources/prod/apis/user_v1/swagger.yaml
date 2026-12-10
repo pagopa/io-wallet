@@ -38,6 +38,8 @@ paths:
       responses:
         "204":
           description: Wallet instance successfully created
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
         "422":
@@ -463,7 +465,7 @@ components:
           description: The fiscal code, the same one passed in input.
   responses:
     Forbidden:
-      description: The server understands the request but refuses to authorize it
+      description: The request is not valid and cannot be processed
       content:
         application/json:
           schema:
