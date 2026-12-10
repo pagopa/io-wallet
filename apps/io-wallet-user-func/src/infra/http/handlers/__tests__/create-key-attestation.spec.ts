@@ -10,6 +10,7 @@ import { flow } from "fp-ts/lib/function";
 import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
 import * as t from "io-ts";
+import { EntityNotFoundError } from "io-wallet-common/error";
 import * as jose from "jose";
 import { describe, expect, it, vi } from "vitest";
 
@@ -1033,6 +1034,37 @@ describe("CreateKeyAttestationHandler", async () => {
           "Content-Type": "application/problem+json",
         }),
         statusCode: 409,
+      }),
+    });
+  });
+
+  it("should return a 403 HTTP response when the nonce is not found", async () => {
+    const nonceRepositoryThatFailsOnDelete: NonceRepository = {
+      delete: () => TE.left(new EntityNotFoundError("Nonce not found")),
+      insert: () => TE.left(new Error("not implemented")),
+    };
+    const handler = CreateKeyAttestationHandler({
+      androidAttestationValidationConfig,
+      assertionValidationConfig,
+      federationEntityId,
+      input: req,
+      inputDecoder: H.HttpRequest,
+      keyAttestationSigningKeyName: keyAttestationKeyName,
+      keyRepository,
+      logger,
+      nonceRepository: nonceRepositoryThatFailsOnDelete,
+      signJwt: keyOperationsClient.sign,
+      statusListBaseUrl,
+      walletInstanceRepository,
+    });
+
+    await expect(handler()).resolves.toEqual({
+      _tag: "Right",
+      right: expect.objectContaining({
+        headers: expect.objectContaining({
+          "Content-Type": "application/problem+json",
+        }),
+        statusCode: 403,
       }),
     });
   });

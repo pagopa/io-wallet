@@ -5,6 +5,7 @@ import * as L from "@pagopa/logger";
 import { FiscalCode, NonEmptyString } from "@pagopa/ts-commons/lib/strings";
 import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
+import { EntityNotFoundError } from "io-wallet-common/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AttestationService } from "@/attestation-service";
@@ -360,6 +361,41 @@ describe("CreateWalletInstanceHandler", () => {
         statusCode: 500,
       }),
     });
+  });
+
+  it("should return a 403 HTTP response when the nonce is not found", async () => {
+    const nonceRepositoryThatFailsOnDelete: NonceRepository = {
+      delete: () => TE.left(new EntityNotFoundError("Nonce not found")),
+      insert: () => TE.left(new Error("not implemented")),
+    };
+    const req = {
+      ...H.request("https://wallet-provider.example.org"),
+      body: walletInstanceRequest,
+      method: "POST",
+    };
+    const handler = CreateWalletInstanceHandler({
+      attestationService: mockAttestationService,
+      credentialRepository,
+      input: req,
+      inputDecoder: H.HttpRequest,
+      logger,
+      nonceRepository: nonceRepositoryThatFailsOnDelete,
+      queueClient,
+      statusListAllocator,
+      walletInstanceRepository,
+    });
+
+    await expect(handler()).resolves.toEqual({
+      _tag: "Right",
+      right: expect.objectContaining({
+        headers: expect.objectContaining({
+          "Content-Type": "application/problem+json",
+        }),
+        statusCode: 403,
+      }),
+    });
+
+    expect(insertWalletInstanceSpy).not.toHaveBeenCalled();
   });
 
   it("should return a 500 HTTP response on insertWalletInstance error", async () => {
