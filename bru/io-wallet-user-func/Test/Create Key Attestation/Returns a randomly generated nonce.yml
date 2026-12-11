@@ -1,0 +1,156 @@
+info:
+  name: Returns a randomly generated nonce
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/nonce"
+  headers:
+    - name: X-Functions-Key
+      value: "{{apiKey}}"
+  auth:
+    type: apikey
+    key: X-Functions-Key
+    value: "{{apiKey}}"
+    placement: header
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (!body?.nonce){
+          throw new Error("Invalid response");
+        }
+        bru.setVar("nonce",body.nonce)
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Nonce successfully generated
+    request:
+      url: "{{baseUrl}}/nonce"
+      method: GET
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "nonce": ""
+          }
+  - name: 500 Response
+    description: Internal Server Error
+    request:
+      url: "{{baseUrl}}/nonce"
+      method: GET
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 503 Response
+    description: Service Unavailable
+    request:
+      url: "{{baseUrl}}/nonce"
+      method: GET
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 503
+      statusText: Service Unavailable
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/nonce"
+      method: GET
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: content-type
+          value: application/json
+        - name: date
+          value: Fri, 20 Nov 2026 15:22:32 GMT
+        - name: server
+          value: Kestrel
+        - name: transfer-encoding
+          value: chunked
+        - name: request-context
+          value: appId=cid-v1:82135855-1192-4ed2-b2e8-c7e0f4273b76
+        - name: content-security-policy
+          value: default-src 'none'; upgrade-insecure-requests
+        - name: cross-origin-embedder-policy
+          value: require-corp
+        - name: cross-origin-opener-policy
+          value: same-origin
+        - name: cross-origin-resource-policy
+          value: same-origin
+        - name: origin-agent-cluster
+          value: ?1
+        - name: referrer-policy
+          value: no-referrer
+        - name: strict-transport-security
+          value: max-age=15552000; includeSubDomains
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-dns-prefetch-control
+          value: off
+        - name: x-download-options
+          value: noopen
+        - name: x-frame-options
+          value: DENY
+        - name: x-permitted-cross-domain-policies
+          value: none
+        - name: x-xss-protection
+          value: "0"
+      body:
+        type: json
+        data: |-
+          {
+            "nonce": "b0e1560b25815df57d8ad7928cf12171967609ade4bf9827c3fdef85a960d5bb"
+          }
