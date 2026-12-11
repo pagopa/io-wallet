@@ -19,7 +19,7 @@ export class CosmosDbNonceRepository implements NonceRepository {
   /*
   This method is used for nonce validation.
   Instead of checking if the nonce exists and then deleting it, we delete it directly to ensure an atomic operation. The `delete` method used will return a 404 error if the item to be deleted does not exist.
-  The 404 is reported as an `EntityNotFoundError`: it is up to the use case to decide that this means the nonce is invalid.
+  The 404 is reported as an `EntityNotFoundError`
   */
   delete(nonce: string): TE.TaskEither<Error, void> {
     return async () => {
