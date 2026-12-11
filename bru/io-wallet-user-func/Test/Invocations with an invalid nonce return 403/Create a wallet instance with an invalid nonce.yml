@@ -1,0 +1,88 @@
+info:
+  name: Create a wallet instance with an invalid nonce
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/wallet-instances"
+  headers:
+    - name: X-Functions-Key
+      value: "{{apiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "nonce": "{{invalid_nonce}}",
+        "key_attestation": "test-key-attestation",
+        "hardware_key_tag": "{{invalid_hw_key}}",
+        "is_renewal": false,
+        "fiscal_code": "{{fc}}"
+      }
+  auth:
+    type: apikey
+    key: X-Functions-Key
+    value: "{{apiKey}}"
+    placement: header
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Invalid nonce: generated locally as 32 hex chars (same shape as the
+        // server's randomBytes(32).toString("hex")), but never issued by
+        // GET /nonce, so consumeNonce must reject it with InvalidNonceError -> 403.
+        bru.setVar("invalid_nonce", (bru.interpolate("{{$guid}}") + bru.interpolate("{{$guid}}")).replace(/-/g, ""));
+        bru.setVar("invalid_hw_key", `hw-key-${bru.interpolate("{{$guid}}")}`);
+    - type: tests
+      code: |-
+        test("returns 403 when the nonce is invalid", function () {
+          expect(res.getStatus()).to.equal(403);
+        });
+
+        test("returns a problem JSON body", function () {
+          const body = res.getBody();
+          expect(body).to.have.property("detail").that.is.a("string").that.is.not.empty;
+          expect(body.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 403 Response
+    description: The provided nonce is not valid
+    request:
+      url: "{{baseUrl}}/wallet-instances"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "nonce": "<invalid nonce not issued by the server>",
+            "key_attestation": "test-key-attestation",
+            "hardware_key_tag": "hw-key-<uuid>",
+            "is_renewal": false,
+            "fiscal_code": "LVTEST00A00A001A"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "detail": "The provided nonce is not valid",
+            "status": 403,
+            "title": "Forbidden"
+          }
