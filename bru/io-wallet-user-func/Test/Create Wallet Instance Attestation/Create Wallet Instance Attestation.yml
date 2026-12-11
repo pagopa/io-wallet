@@ -1,0 +1,325 @@
+info:
+  name: Create Wallet Instance Attestation
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/wallet-instance-attestations"
+  headers:
+    - name: X-Functions-Key
+      value: "{{apiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "assertion": "{{walletAttestationJwt}}",
+        "fiscal_code": "{{fc}}"
+      }
+  auth:
+    type: apikey
+    key: X-Functions-Key
+    value: "{{apiKey}}"
+    placement: header
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const jsonwebtoken = require("jsonwebtoken");
+
+        // Chiave pubblica della Wallet Instance, inserita nel claim cnf.jwk.
+        const publicEcKey = {
+          kty: "EC",
+          crv: "P-256",
+          kid: "ec#1",
+          x: "CakCjesDBwXeReRwLRzmhg6UwOKfM0NZpHYHjC0iucU",
+          y: "a5cs0ywZzV6MGeBR8eIHyrs8KoAqv0DuW6qqSkZFCMM",
+        };
+
+        // Chiave privata di test in formato PEM, usata per firmare il JWT.
+        const privateKeyPem = `-----BEGIN PRIVATE KEY-----
+        MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgvOTIOnH/rDol5cya
+        WL25DX4iGu/WU/l+AoTLmGIV/tihRANCAAQJqQKN6wMHBd5F5HAtHOaGDpTA4p8z
+        Q1mkdgeMLSK5xWuXLNMsGc1ejBngUfHiB8q7PCqAKr9A7luqqkpGRQjD
+        -----END PRIVATE KEY-----`;
+
+        // Legge il nonce dall'environment attivo di Bruno.
+        const nonce = bru.getVar("nonce");
+
+        if (!nonce) {
+          throw new Error(
+            "La variabile 'nonce' non è impostata"
+          );
+        }
+
+        // Identificativo della chiave hardware associata alla Wallet Instance.
+        const hardwareKeyTag = bru.getEnvVar("hw_key");
+
+        // Claim della richiesta di Wallet Instance Attestation.
+        // Le stringhe "foo" sono segnaposto per le prove hardware e di integrità.
+        const payload = {
+          aud: "aud",
+          cnf: {
+            jwk: publicEcKey,
+          },
+          hardware_key_tag: hardwareKeyTag,
+          hardware_signature: "foo",
+          integrity_assertion: "foo",
+          iss: hardwareKeyTag,
+          nonce,
+          platform: "ios",
+          wallet_solution_id: "appio",
+          wallet_solution_version: "3.25.0.1",
+        };
+
+        // Firma il JWT con ES256 e aggiunge i claim iat ed exp.
+        const jwt = jsonwebtoken.sign(payload, privateKeyPem, {
+          algorithm: "ES256",
+          expiresIn: "2h",
+          header: {
+            kid: publicEcKey.kid,
+            typ: "wia-request+jwt",
+          },
+        });
+
+        // Rende il JWT disponibile nel body della richiesta Bruno.
+        bru.setVar("walletAttestationJwt", jwt);
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (!body?.wallet_instance_attestation){
+          throw new Error("Invalid response");
+        }
+        bru.setVar("wallet_instance_attestation",body.wallet_instance_attestation)
+    - type: tests
+      code: |-
+        const body = res.getBody();
+        if (!body?.wallet_instance_attestation){
+          throw new Error("Invalid response");
+        }
+        bru.setVar("wallet_instance_attestation",body.wallet_instance_attestation)
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Wallet Instance Attestation
+    request:
+      url: "{{baseUrl}}/wallet-instance-attestations"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "assertion": "",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "wallet_instance_attestation": "string"
+          }
+  - name: 403 Response
+    description: The server understands the request but refuses to authorize it
+    request:
+      url: "{{baseUrl}}/wallet-instance-attestations"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "assertion": "",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 404 Response
+    description: The specified resource was not found
+    request:
+      url: "{{baseUrl}}/wallet-instance-attestations"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "assertion": "",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 409 Response
+    description: There has been a conflict
+    request:
+      url: "{{baseUrl}}/wallet-instance-attestations"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "assertion": "",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 422 Response
+    description: Unprocessable Content
+    request:
+      url: "{{baseUrl}}/wallet-instance-attestations"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "assertion": "",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 500 Response
+    description: Internal Server Error
+    request:
+      url: "{{baseUrl}}/wallet-instance-attestations"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "assertion": "",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 503 Response
+    description: Service Unavailable
+    request:
+      url: "{{baseUrl}}/wallet-instance-attestations"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "assertion": "",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 503
+      statusText: Service Unavailable
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+
+docs: Create and return a Wallet Instance Attestation (WIA)

@@ -1,0 +1,260 @@
+info:
+  name: Create a wallet instance
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/wallet-instances"
+  headers:
+    - name: X-Functions-Key
+      value: "{{apiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "challenge": "{{nonce}}",
+        "key_attestation": "{{key_attestation}}",
+        "hardware_key_tag": "{{hw_key}}",
+        "is_renewal": false,
+        "fiscal_code": "{{fc}}"
+      }
+  auth:
+    type: apikey
+    key: X-Functions-Key
+    value: "{{apiKey}}"
+    placement: header
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setEnvVar("hw_key", `hw-key-${bru.interpolate("{{$guid}}")}`);
+
+        bru.setEnvVar("key_attestation", `key_attestation-${bru.interpolate("{{$guid}}")}`);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 Response
+    description: Wallet instance successfully created
+    request:
+      url: "{{baseUrl}}/wallet-instances"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "challenge": "",
+            "key_attestation": "",
+            "hardware_key_tag": "",
+            "is_renewal": false,
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 409 Response
+    description: There has been a conflict
+    request:
+      url: "{{baseUrl}}/wallet-instances"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "challenge": "",
+            "key_attestation": "",
+            "hardware_key_tag": "",
+            "is_renewal": false,
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 422 Response
+    description: Unprocessable Content
+    request:
+      url: "{{baseUrl}}/wallet-instances"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "challenge": "",
+            "key_attestation": "",
+            "hardware_key_tag": "",
+            "is_renewal": false,
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 500 Response
+    description: Internal Server Error
+    request:
+      url: "{{baseUrl}}/wallet-instances"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "challenge": "",
+            "key_attestation": "",
+            "hardware_key_tag": "",
+            "is_renewal": false,
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 503 Response
+    description: Service Unavailable
+    request:
+      url: "{{baseUrl}}/wallet-instances"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "challenge": "",
+            "key_attestation": "",
+            "hardware_key_tag": "",
+            "is_renewal": false,
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 503
+      statusText: Service Unavailable
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: OK - test CF
+    description: Usando CF con radice LVTEST00A00 viene saltata la verifica dell'hw key e dell'attestation
+    request:
+      url: "{{baseUrl}}/wallet-instances"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "challenge": "{{nonce}}",
+            "key_attestation": "test-attestation",
+            "hardware_key_tag": "test-hw-key",
+            "is_renewal": false,
+            "fiscal_code": "LVTEST00A00A000A"
+          }
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: date
+          value: Fri, 20 Nov 2026 16:21:06 GMT
+        - name: server
+          value: Kestrel
+        - name: request-context
+          value: appId=cid-v1:82135855-1192-4ed2-b2e8-c7e0f4273b76
+        - name: content-security-policy
+          value: default-src 'none'; upgrade-insecure-requests
+        - name: cross-origin-embedder-policy
+          value: require-corp
+        - name: cross-origin-opener-policy
+          value: same-origin
+        - name: cross-origin-resource-policy
+          value: same-origin
+        - name: origin-agent-cluster
+          value: ?1
+        - name: referrer-policy
+          value: no-referrer
+        - name: strict-transport-security
+          value: max-age=15552000; includeSubDomains
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-dns-prefetch-control
+          value: off
+        - name: x-download-options
+          value: noopen
+        - name: x-frame-options
+          value: DENY
+        - name: x-permitted-cross-domain-policies
+          value: none
+        - name: x-xss-protection
+          value: "0"
+      body:
+        type: text
+        data: ""

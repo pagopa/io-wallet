@@ -1,0 +1,7 @@
+info:
+  name: Create Wallet Instance with 'challange' param
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
