@@ -41,6 +41,9 @@ const AOSP_TESTKEY_RSA4096 =
   "7728e30f50bfa5cea165f473175a08803f6a8346642b5aa10913e9d9e6defef6";
 const ONEPLUS_TESTKEY_RSA4096 =
   "cf2f0bc143c118fe0075574ae952bac295b99045c2b2557566f176f48644da5f";
+// Verified boot key attested by a Volla device: SHA-256 of the modulus of a MediaTek sample key
+const MEDIATEK_SAMPLE_KEY_MODULUS =
+  "952a0d4b2ce11a057b3da1ba63105da1e4b5e52efab0cb16557ed267370e9506";
 
 /**
  * Computes the AVB public key digest of an RSA public key, as avbtool does:
@@ -76,6 +79,17 @@ const avbPublicKeyDigest = (publicKeyPem: string) => {
 const readFixture = (name: string) =>
   fs.readFileSync(path.join(__dirname, "fixtures", name), "utf-8");
 
+/** SHA-256 of the big-endian modulus of an RSA public key. */
+const modulusDigest = (publicKeyPem: string) =>
+  createHash("sha256")
+    .update(
+      Buffer.from(
+        createPublicKey(publicKeyPem).export({ format: "jwk" }).n as string,
+        "base64url",
+      ),
+    )
+    .digest("hex");
+
 describe("AVB test key blocklists", () => {
   it("should contain the AVB digests of the AOSP test keys", () => {
     // Public keys of external/avb/test/data/testkey_rsa2048.pem and testkey_rsa4096.pem
@@ -92,6 +106,30 @@ describe("AVB test key blocklists", () => {
       "external/avb/test/data/testkey_rsa4096.pem",
     );
   });
+
+  it.each([
+    [
+      "mediatek-sample-cert-key1.pub.pem",
+      "MediaTek SDK sample certificate key 1",
+    ],
+    [
+      "mediatek-sample-cert-key2.pub.pem",
+      "MediaTek SDK sample certificate key 2",
+    ],
+    ["mediatek-lk-key0.pub.pem", "MediaTek lk default key"],
+  ])(
+    "should contain both digests of the MediaTek default key %s",
+    (fixture, name) => {
+      // Public keys extracted from the lk bootloader of the Volla devices
+      const publicKeyPem = readFixture(fixture);
+      expect(
+        MANUFACTURER_AVB_TEST_KEYS.get(avbPublicKeyDigest(publicKeyPem)),
+      ).toBe(`${name} (AVB public key)`);
+      expect(MANUFACTURER_AVB_TEST_KEYS.get(modulusDigest(publicKeyPem))).toBe(
+        `${name} (modulus)`,
+      );
+    },
+  );
 
   it("should contain disjoint lowercase SHA-256 hex digests", () => {
     const aosp = [...AOSP_AVB_TEST_KEYS.keys()];
@@ -154,6 +192,14 @@ describe("Key attestation of an OS signed with a test key", () => {
     expect(result.success).toBe(false);
     expect(!result.success && result.reason).toContain(
       `VerifiedBootKey of the verified OS is a public manufacturer test key (OnePlus testkey_rsa4096_oneplus.pem): ${ONEPLUS_TESTKEY_RSA4096}`,
+    );
+  });
+
+  it("should reject the MediaTek sample key attested by a Volla device", async () => {
+    const result = await verifyVerifiedOs(MEDIATEK_SAMPLE_KEY_MODULUS);
+    expect(result.success).toBe(false);
+    expect(!result.success && result.reason).toContain(
+      `VerifiedBootKey of the verified OS is a public manufacturer test key (MediaTek SDK sample certificate key 2 (modulus)): ${MEDIATEK_SAMPLE_KEY_MODULUS}`,
     );
   });
 
