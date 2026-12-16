@@ -8,7 +8,7 @@ locals {
 # so it can only be accessed from the VNET where the APIM instance is deployed.
 module "apim_backup_storage_account" {
   source  = "pagopa-dx/azure-storage-account/azurerm"
-  version = "~> 3.0"
+  version = "~> 6.0"
 
   environment = {
     prefix          = local.environment.prefix
@@ -95,6 +95,6 @@ resource "azurerm_storage_management_policy" "apim_backup_policy" {
 resource "azurerm_role_assignment" "apim_backup_storage_blob_data_contributor" {
   scope                = module.apim_backup_storage_account.id
   role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = module.apim.principal_id
+  principal_id         = azurerm_api_management.apim.identity[0].principal_id
   description          = "Allow APIM to create and restore backups using its managed identity"
 }

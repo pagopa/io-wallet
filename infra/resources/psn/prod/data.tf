@@ -86,6 +86,13 @@ data "azurerm_private_dns_zone" "kv" {
   resource_group_name = local.hub.resource_group_name
 }
 
+data "azurerm_private_dns_zone" "internal_wallet_io_pagopa_it" {
+  provider = azurerm.hub
+
+  name                = "internal.wallet.io.pagopa.it"
+  resource_group_name = local.hub.resource_group_name
+}
+
 data "azurerm_private_dns_zone" "blob" {
   provider = azurerm.hub
 
@@ -182,4 +189,9 @@ data "azurerm_user_assigned_identity" "app_cd_id" {
 data "azurerm_key_vault_certificate" "apim" {
   name         = "apim-internal-wallet-io-pagopa-it"
   key_vault_id = module.key_vault_infra.key_vault_wallet.id
+}
+
+data "azurerm_key_vault_secret" "wallet_email" {
+  name         = "wallet-tech-team-email"
+  key_vault_id = module.key_vault_app["01"].key_vault_wallet.id
 }
