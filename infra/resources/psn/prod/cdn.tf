@@ -21,7 +21,7 @@ resource "azurerm_storage_account" "cdn" {
 
   https_traffic_only_enabled      = true
   allow_nested_items_to_be_public = true
-  public_network_access_enabled   = true
+  public_network_access           = "Enabled"
   shared_access_key_enabled       = true
   default_to_oauth_authentication = true
   min_tls_version                 = "TLS1_2"
@@ -50,7 +50,7 @@ resource "azurerm_storage_account" "cdn_uat" {
 
   https_traffic_only_enabled      = true
   allow_nested_items_to_be_public = true
-  public_network_access_enabled   = true
+  public_network_access           = "Enabled"
   shared_access_key_enabled       = true
   default_to_oauth_authentication = true
   min_tls_version                 = "TLS1_2"
@@ -197,26 +197,24 @@ resource "azurerm_storage_container" "well_known_uat" {
 }
 
 resource "azurerm_storage_blob" "healthcheck" {
-  name                   = "healthcheck.txt"
-  storage_account_name   = azurerm_storage_account.cdn.name
-  storage_container_name = azurerm_storage_container.probes.name
-  type                   = "Block"
-  source_content         = "OK"
-  content_type           = "text/plain"
+  name                 = "healthcheck.txt"
+  storage_container_id = azurerm_storage_container.probes.id
+  type                 = "Block"
+  source_content       = "OK"
+  content_type         = "text/plain"
 }
 
 resource "azurerm_storage_blob" "index" {
-  name                   = "index.html"
-  storage_account_name   = azurerm_storage_account.cdn.name
-  storage_container_name = azurerm_storage_container.root.name
-  type                   = "Block"
-  source_content         = ""
-  content_type           = "text/html"
+  name                 = "index.html"
+  storage_container_id = azurerm_storage_container.root.id
+  type                 = "Block"
+  source_content       = ""
+  content_type         = "text/html"
 }
 
 module "cdn" {
   source  = "pagopa-dx/azure-cdn/azurerm"
-  version = "~> 0.6"
+  version = "~> 3.0"
 
   environment = merge(
     local.environment,
@@ -249,7 +247,7 @@ module "cdn" {
 
 module "cdn_uat" {
   source  = "pagopa-dx/azure-cdn/azurerm"
-  version = "~> 0.6"
+  version = "~> 3.0"
 
   environment = merge(
     local.cdn_uat_environment,
@@ -280,22 +278,22 @@ resource "azurerm_cdn_frontdoor_rule" "well_known_rewrite" {
   name                      = "WellKnownRewrite"
   cdn_frontdoor_rule_set_id = module.cdn.rule_set_id
   order                     = 1
-  behavior_on_match         = "Continue"
+  behaviour_on_match        = "Continue"
+  depends_on                = [module.cdn]
 
   conditions {
-    url_path_condition {
-      operator         = "BeginsWith"
-      match_values     = [".well-known"]
-      transforms       = []
-      negate_condition = false
+    request_path {
+      operator   = "BeginsWith"
+      values     = [".well-known"]
+      transforms = []
     }
   }
 
   actions {
-    url_rewrite_action {
-      source_pattern          = "/.well-known/"
-      destination             = "/well-known/"
-      preserve_unmatched_path = true
+    url_rewrite {
+      source_pattern                  = "/.well-known/"
+      destination_path                = "/well-known/"
+      preserve_unmatched_path_enabled = true
     }
   }
 }
@@ -304,22 +302,22 @@ resource "azurerm_cdn_frontdoor_rule" "entity_configuration_v1_rewrite_uat" {
   name                      = "EntityConfigurationV1UatRewrite"
   cdn_frontdoor_rule_set_id = module.cdn_uat.rule_set_id
   order                     = 2
-  behavior_on_match         = "Continue"
+  behaviour_on_match        = "Continue"
+  depends_on                = [module.cdn_uat]
 
   conditions {
-    url_path_condition {
-      operator         = "BeginsWith"
-      match_values     = ["v1/.well-known"]
-      transforms       = []
-      negate_condition = false
+    request_path {
+      operator   = "BeginsWith"
+      values     = ["v1/.well-known"]
+      transforms = []
     }
   }
 
   actions {
-    url_rewrite_action {
-      source_pattern          = "/v1/.well-known/"
-      destination             = "/entity-configuration-v1/"
-      preserve_unmatched_path = true
+    url_rewrite {
+      source_pattern                  = "/v1/.well-known/"
+      destination_path                = "/entity-configuration-v1/"
+      preserve_unmatched_path_enabled = true
     }
   }
 }
@@ -328,22 +326,22 @@ resource "azurerm_cdn_frontdoor_rule" "entity_configuration_v2_rewrite_uat" {
   name                      = "EntityConfigurationV2UatRewrite"
   cdn_frontdoor_rule_set_id = module.cdn_uat.rule_set_id
   order                     = 3
-  behavior_on_match         = "Continue"
+  behaviour_on_match        = "Continue"
+  depends_on                = [module.cdn_uat]
 
   conditions {
-    url_path_condition {
-      operator         = "BeginsWith"
-      match_values     = ["v2/.well-known"]
-      transforms       = []
-      negate_condition = false
+    request_path {
+      operator   = "BeginsWith"
+      values     = ["v2/.well-known"]
+      transforms = []
     }
   }
 
   actions {
-    url_rewrite_action {
-      source_pattern          = "/v2/.well-known/"
-      destination             = "/entity-configuration-v2/"
-      preserve_unmatched_path = true
+    url_rewrite {
+      source_pattern                  = "/v2/.well-known/"
+      destination_path                = "/entity-configuration-v2/"
+      preserve_unmatched_path_enabled = true
     }
   }
 }
@@ -353,22 +351,22 @@ resource "azurerm_cdn_frontdoor_rule" "entity_configuration_v2_rewrite" {
   name                      = "EntityConfigurationV2Rewrite"
   cdn_frontdoor_rule_set_id = module.cdn.rule_set_id
   order                     = 2
-  behavior_on_match         = "Continue"
+  behaviour_on_match        = "Continue"
+  depends_on                = [module.cdn]
 
   conditions {
-    url_path_condition {
-      operator         = "BeginsWith"
-      match_values     = ["v2/.well-known"]
-      transforms       = []
-      negate_condition = false
+    request_path {
+      operator   = "BeginsWith"
+      values     = ["v2/.well-known"]
+      transforms = []
     }
   }
 
   actions {
-    url_rewrite_action {
-      source_pattern          = "/v2/.well-known/"
-      destination             = "/entity-configuration-v2/"
-      preserve_unmatched_path = true
+    url_rewrite {
+      source_pattern                  = "/v2/.well-known/"
+      destination_path                = "/entity-configuration-v2/"
+      preserve_unmatched_path_enabled = true
     }
   }
 }
@@ -377,22 +375,22 @@ resource "azurerm_cdn_frontdoor_rule" "well_known_rewrite_uat" {
   name                      = "WellKnownRewrite"
   cdn_frontdoor_rule_set_id = module.cdn_uat.rule_set_id
   order                     = 1
-  behavior_on_match         = "Continue"
+  behaviour_on_match        = "Continue"
+  depends_on                = [module.cdn_uat]
 
   conditions {
-    url_path_condition {
-      operator         = "BeginsWith"
-      match_values     = [".well-known"]
-      transforms       = []
-      negate_condition = false
+    request_path {
+      operator   = "BeginsWith"
+      values     = [".well-known"]
+      transforms = []
     }
   }
 
   actions {
-    url_rewrite_action {
-      source_pattern          = "/.well-known/"
-      destination             = "/well-known/"
-      preserve_unmatched_path = true
+    url_rewrite {
+      source_pattern                  = "/.well-known/"
+      destination_path                = "/well-known/"
+      preserve_unmatched_path_enabled = true
     }
   }
 }
