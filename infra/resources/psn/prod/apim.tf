@@ -1,35 +1,43 @@
-data "azurerm_key_vault_secret" "wallet_email" {
-  name         = "wallet-tech-team-email"
-  key_vault_id = module.key_vault_app["01"].key_vault_wallet.id
-}
-
 resource "dx_available_subnet_cidr" "apim_apps" {
   prefix_length      = 25
   virtual_network_id = data.azurerm_virtual_network.spoke.id
 }
 
 resource "azurerm_subnet" "apim" {
-  name = provider::dx::resource_name(merge(local.environment,
-    {
-      name          = "apps"
-      resource_type = "apim_subnet"
-    }
-  ))
+  name = provider::dx::resource_name(merge(local.apim_naming, { resource_type = "apim_subnet" }))
 
   resource_group_name  = data.azurerm_virtual_network.spoke.resource_group_name
   virtual_network_name = data.azurerm_virtual_network.spoke.name
 
   address_prefixes = [dx_available_subnet_cidr.apim_apps.cidr_block]
 
-  service_endpoints = [
-    "Microsoft.Storage",
-    "Microsoft.Sql",
-    "Microsoft.KeyVault",
-    "Microsoft.Web",
-    "Microsoft.AzureActiveDirectory",
-    "Microsoft.EventHub",
-    "Microsoft.ServiceBus"
-  ]
+  service_endpoint {
+    service = "Microsoft.Storage"
+  }
+
+  service_endpoint {
+    service = "Microsoft.Sql"
+  }
+
+  service_endpoint {
+    service = "Microsoft.KeyVault"
+  }
+
+  service_endpoint {
+    service = "Microsoft.Web"
+  }
+
+  service_endpoint {
+    service = "Microsoft.AzureActiveDirectory"
+  }
+
+  service_endpoint {
+    service = "Microsoft.EventHub"
+  }
+
+  service_endpoint {
+    service = "Microsoft.ServiceBus"
+  }
 }
 
 resource "azurerm_subnet_route_table_association" "apim_apps" {
@@ -40,160 +48,264 @@ resource "azurerm_subnet_route_table_association" "apim_apps" {
 resource "azurerm_private_dns_a_record" "apim_azure_api_net" {
   provider = azurerm.hub
 
-  name                = module.apim.name
-  zone_name           = "azure-api.net"
-  resource_group_name = local.hub.resource_group_name
+  name                = azurerm_api_management.apim.name
+  private_dns_zone_id = data.azurerm_private_dns_zone.azure_api_net.id
   ttl                 = 3600
-  records             = module.apim.private_ip_addresses
+  records             = azurerm_api_management.apim.private_ip_addresses
   tags                = local.tags
-
-  depends_on = [module.apim]
 }
 
 resource "azurerm_private_dns_a_record" "apim_management_azure_api_net" {
   provider = azurerm.hub
 
-  name                = module.apim.name
-  zone_name           = "management.azure-api.net"
-  resource_group_name = local.hub.resource_group_name
+  name                = azurerm_api_management.apim.name
+  private_dns_zone_id = data.azurerm_private_dns_zone.management_azure_api_net.id
   ttl                 = 3600
-  records             = module.apim.private_ip_addresses
+  records             = azurerm_api_management.apim.private_ip_addresses
   tags                = local.tags
-
-  depends_on = [module.apim]
 }
 
 resource "azurerm_private_dns_a_record" "apim_scm_azure_api_net" {
   provider = azurerm.hub
 
-  name                = module.apim.name
-  zone_name           = "scm.azure-api.net"
-  resource_group_name = local.hub.resource_group_name
+  name                = azurerm_api_management.apim.name
+  private_dns_zone_id = data.azurerm_private_dns_zone.scm_azure_api_net.id
   ttl                 = 3600
-  records             = module.apim.private_ip_addresses
+  records             = azurerm_api_management.apim.private_ip_addresses
   tags                = local.tags
-
-  depends_on = [module.apim]
 }
 
-module "apim" {
-  source  = "pagopa-dx/azure-api-management/azurerm"
-  version = "~> 4.2"
+resource "azurerm_api_management" "apim" {
+  name                          = local.apim_name
+  resource_group_name           = data.azurerm_resource_group.wallet.name
+  location                      = data.azurerm_resource_group.wallet.location
+  publisher_email               = data.azurerm_key_vault_secret.wallet_email.value
+  publisher_name                = "Wallet Tech Team"
+  sku_name                      = "Premium_2"
+  zones                         = ["1", "2"]
+  public_network_access_enabled = true
+  min_api_version               = "2021-08-01"
+  virtual_network_type          = "Internal"
 
-  environment = merge(local.environment,
-    {
-      app_name  = "apps"
-      env_short = local.environment.environment
+  identity {
+    type = "SystemAssigned"
+  }
+
+  virtual_network_configuration {
+    subnet_id = azurerm_subnet.apim.id
+  }
+
+  hostname_configuration {
+    proxy {
+      host_name           = "${local.apim_name}.${data.azurerm_private_dns_zone.azure_api_net.name}"
+      default_ssl_binding = false
     }
-  )
 
-  resource_group_name = data.azurerm_resource_group.wallet.name
-
-  publisher_email = data.azurerm_key_vault_secret.wallet_email.value
-  publisher_name  = "Wallet Tech Team"
-
-  application_insights = {
-    enabled             = true
-    id                  = data.azurerm_application_insights.core.id
-    connection_string   = data.azurerm_application_insights.core.connection_string
-    sampling_percentage = 100 # TODO: adjust after tests
-    verbosity           = "information"
-  }
-  action_group_id = module.monitoring.action_group_wallet.id
-
-  use_case = "high_load"
-
-  private_dns_zone_ids = {
-    azure_api_net            = data.azurerm_private_dns_zone.azure_api_net.id
-    management_azure_api_net = data.azurerm_private_dns_zone.management_azure_api_net.id
-    scm_azure_api_net        = data.azurerm_private_dns_zone.scm_azure_api_net.id
-  }
-  virtual_network = {
-    name                = data.azurerm_virtual_network.spoke.name
-    resource_group_name = data.azurerm_virtual_network.spoke.resource_group_name
-  }
-  subnet_id                     = azurerm_subnet.apim.id
-  virtual_network_type_internal = true
-  enable_public_network_access  = true
-
-  hostname_configuration = {
-    proxy = [
-      {
-        default_ssl_binding = false
-        host_name           = "iw-p-itn-apps-apim-01.azure-api.net"
-        key_vault_id        = null
-      },
-      {
-        default_ssl_binding = true
-        host_name           = "apim.internal.wallet.io.pagopa.it"
-        key_vault_id = replace(
-          data.azurerm_key_vault_certificate.apim.secret_id,
-          "/${data.azurerm_key_vault_certificate.apim.version}",
-          ""
-        )
-      }
-    ]
-    management       = null
-    portal           = null
-    developer_portal = null
+    proxy {
+      host_name                = "${local.apim_record_name}.${data.azurerm_private_dns_zone.internal_wallet_io_pagopa_it.name}"
+      default_ssl_binding      = true
+      key_vault_certificate_id = trimsuffix(data.azurerm_key_vault_certificate.apim.secret_id, "/${data.azurerm_key_vault_certificate.apim.version}")
+    }
   }
 
-  # Autoscale
-  autoscale = {
-    enabled                       = true
-    default_instances             = 6
-    minimum_instances             = 6
-    maximum_instances             = 12
-    scale_out_capacity_percentage = 40
-    scale_out_time_window         = "PT3M"
-    scale_out_value               = "2"
-    scale_out_cooldown            = "PT5M"
-    scale_in_capacity_percentage  = 30
+  tags = local.tags
 
-    scale_in_time_window = "PT5M"
-    scale_in_value       = "2"
-    scale_in_cooldown    = "PT5M"
+  lifecycle {
+    ignore_changes = [sku_name]
   }
 
-  # TODO: adjust after tests
-  metric_alert_thresholds = {
-    total_requests         = null # 25000
-    successful_requests    = null # 25000
-    failed_requests        = null # 200
-    unauthorized_requests  = null # 100
-    response_time          = null # 900
-    cpu_percent_gateway    = null # null
-    memory_percent_gateway = null # null
-    capacity               = null # 85
+  depends_on = [azurerm_subnet_network_security_group_association.apim]
+}
+
+resource "azurerm_network_security_group" "apim" {
+  name                = provider::dx::resource_name(merge(local.apim_naming, { resource_type = "apim_network_security_group" }))
+  resource_group_name = data.azurerm_virtual_network.spoke.resource_group_name
+  location            = data.azurerm_virtual_network.spoke.location
+
+  security_rule {
+    name                       = "apim-management"
+    priority                   = 200
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "3443"
+    source_address_prefix      = "ApiManagement"
+    destination_address_prefix = "VirtualNetwork"
+    description                = "Management endpoint for Azure portal and PowerShell"
+  }
+
+  security_rule {
+    name                       = "azure-load-balancer"
+    priority                   = 201
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "6390"
+    source_address_prefix      = "AzureLoadBalancer"
+    destination_address_prefix = "VirtualNetwork"
+    description                = "Azure Infrastructure Load Balancer"
+  }
+
+  security_rule {
+    name                       = "storage"
+    priority                   = 200
+    direction                  = "Outbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "443"
+    source_address_prefix      = "VirtualNetwork"
+    destination_address_prefix = "Storage"
+    description                = "Dependency on Azure Storage for core service functionality"
+  }
+
+  security_rule {
+    name                       = "sql"
+    priority                   = 201
+    direction                  = "Outbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "1433"
+    source_address_prefix      = "VirtualNetwork"
+    destination_address_prefix = "SQL"
+    description                = "Access to Azure SQL endpoints for core service functionality"
+  }
+
+  security_rule {
+    name                       = "azure-keyvault"
+    priority                   = 202
+    direction                  = "Outbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "443"
+    source_address_prefix      = "VirtualNetwork"
+    destination_address_prefix = "AzureKeyVault"
+    description                = "Access to Azure Key Vault for core service functionality"
+  }
+
+  security_rule {
+    name                       = "azure-monitor"
+    priority                   = 203
+    direction                  = "Outbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_ranges    = ["1886", "443"]
+    source_address_prefix      = "VirtualNetwork"
+    destination_address_prefix = "AzureMonitor"
+    description                = "Publish Diagnostics Logs and Metrics, Resource Health, and Application Insights"
   }
 
   tags = local.tags
 }
 
+resource "azurerm_subnet_network_security_group_association" "apim" {
+  subnet_id                 = azurerm_subnet.apim.id
+  network_security_group_id = azurerm_network_security_group.apim.id
+}
+
+resource "azurerm_api_management_logger" "apim" {
+  name                = "${local.apim_name}-logger"
+  api_management_name = azurerm_api_management.apim.name
+  resource_group_name = azurerm_api_management.apim.resource_group_name
+  resource_id         = data.azurerm_application_insights.core.id
+
+  application_insights {
+    connection_string = data.azurerm_application_insights.core.connection_string
+  }
+}
+
+resource "azurerm_api_management_diagnostic" "apim" {
+  identifier               = "applicationinsights"
+  api_management_name      = azurerm_api_management.apim.name
+  resource_group_name      = azurerm_api_management.apim.resource_group_name
+  api_management_logger_id = azurerm_api_management_logger.apim.id
+
+  always_log_errors         = true
+  http_correlation_protocol = "W3C"
+  verbosity                 = "information"
+  sampling_percentage       = 100
+}
+
+resource "azurerm_monitor_autoscale_setting" "apim" {
+  name                = provider::dx::resource_name(merge(local.apim_naming, { resource_type = "api_management_autoscale" }))
+  resource_group_name = azurerm_api_management.apim.resource_group_name
+  location            = azurerm_api_management.apim.location
+  target_resource_id  = azurerm_api_management.apim.id
+
+  profile {
+    name = "default"
+
+    capacity {
+      default = 4
+      minimum = 4
+      maximum = 12
+    }
+
+    rule {
+      metric_trigger {
+        metric_name              = "Capacity"
+        metric_resource_id       = azurerm_api_management.apim.id
+        metric_namespace         = "microsoft.apimanagement/service"
+        time_grain               = "PT1M"
+        statistic                = "Average"
+        time_window              = "PT3M"
+        time_aggregation         = "Average"
+        operator                 = "GreaterThan"
+        threshold                = 40
+        divide_by_instance_count = false
+      }
+
+      scale_action {
+        direction = "Increase"
+        type      = "ChangeCount"
+        value     = "2"
+        cooldown  = "PT5M"
+      }
+    }
+
+    rule {
+      metric_trigger {
+        metric_name              = "Capacity"
+        metric_resource_id       = azurerm_api_management.apim.id
+        metric_namespace         = "microsoft.apimanagement/service"
+        time_grain               = "PT1M"
+        statistic                = "Average"
+        time_window              = "PT5M"
+        time_aggregation         = "Average"
+        operator                 = "LessThan"
+        threshold                = 30
+        divide_by_instance_count = false
+      }
+
+      scale_action {
+        direction = "Decrease"
+        type      = "ChangeCount"
+        value     = "2"
+        cooldown  = "PT5M"
+      }
+    }
+  }
+}
+
 module "apim_roles" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
-  principal_id    = module.apim.principal_id
+  principal_id    = azurerm_api_management.apim.identity[0].principal_id
   subscription_id = data.azurerm_subscription.current.subscription_id
 
   key_vault = [{
     name                = module.key_vault_app["01"].key_vault_wallet.name
     resource_group_name = module.key_vault_app["01"].key_vault_wallet.resource_group_name
-    description         = "Allow ${module.apim.name} to read secrets on ${module.key_vault_app["01"].key_vault_wallet.name}"
+    description         = "Allow ${azurerm_api_management.apim.name} to read secrets on ${module.key_vault_app["01"].key_vault_wallet.name}"
     has_rbac_support    = true
     roles = {
       secrets = "reader"
     }
   }]
-}
-
-resource "azurerm_private_dns_a_record" "apim_internal_wallet_io_pagopa_it" {
-  provider = azurerm.hub
-
-  name                = "apim"
-  zone_name           = "internal.wallet.io.pagopa.it"
-  records             = [module.apim.private_ip_addresses[0]]
-  resource_group_name = local.hub.resource_group_name
-  ttl                 = 3600
 }
