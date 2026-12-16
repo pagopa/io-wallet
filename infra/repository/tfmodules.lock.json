@@ -1,8 +1,8 @@
 {
   "github_repository": {
-    "hash": "4f28b6d54ac8b8501bfa471aa0ebb6f3b90a8a70aed44fd9554c2eee76ef6998",
-    "version": "3.0.3",
+    "hash": "bcfe7ebc3c23e8bcc48e7c3fd73d89c01af3984598a89d9d61570e2ae0c8197b",
+    "version": "unknown",
     "name": "unknown",
-    "source": "https://registry.terraform.io/modules/pagopa-dx/github-environment-bootstrap/github/3.0.3"
+    "source": "https://registry.terraform.io/modules/pagopa-dx/github-environment-bootstrap/github/3.1.0"
   }
 }

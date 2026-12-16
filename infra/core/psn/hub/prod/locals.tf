@@ -7,30 +7,30 @@ locals {
   }
 
   private_dns_zones_hub_links = [
-    azurerm_private_dns_zone.azure_api_net.name,
-    azurerm_private_dns_zone.management_azure_api_net.name,
-    azurerm_private_dns_zone.scm_azure_api_net.name,
-    azurerm_private_dns_zone.internal_wallet_io_pagopa_it.name
+    azurerm_private_dns_zone.azure_api_net,
+    azurerm_private_dns_zone.management_azure_api_net,
+    azurerm_private_dns_zone.scm_azure_api_net,
+    azurerm_private_dns_zone.internal_wallet_io_pagopa_it
   ]
 
   private_dns_zones_spoke_links = [
-    azurerm_private_dns_zone.kv.name,
-    azurerm_private_dns_zone.hsm.name,
-    azurerm_private_dns_zone.cosno.name,
-    azurerm_private_dns_zone.asp.name,
-    azurerm_private_dns_zone.blob.name,
-    azurerm_private_dns_zone.queue.name,
-    azurerm_private_dns_zone.table.name,
-    azurerm_private_dns_zone.containerapp_itn.name,
-    azurerm_private_dns_zone.acr.name,
-    azurerm_private_dns_zone.monitor.name,
-    azurerm_private_dns_zone.oms.name,
-    azurerm_private_dns_zone.ods.name,
-    azurerm_private_dns_zone.agentsvc.name,
-    azurerm_private_dns_zone.azure_api_net.name,
-    azurerm_private_dns_zone.management_azure_api_net.name,
-    azurerm_private_dns_zone.scm_azure_api_net.name,
-    azurerm_private_dns_zone.internal_wallet_io_pagopa_it.name
+    azurerm_private_dns_zone.kv,
+    azurerm_private_dns_zone.hsm,
+    azurerm_private_dns_zone.cosno,
+    azurerm_private_dns_zone.asp,
+    azurerm_private_dns_zone.blob,
+    azurerm_private_dns_zone.queue,
+    azurerm_private_dns_zone.table,
+    azurerm_private_dns_zone.containerapp_itn,
+    azurerm_private_dns_zone.acr,
+    azurerm_private_dns_zone.monitor,
+    azurerm_private_dns_zone.oms,
+    azurerm_private_dns_zone.ods,
+    azurerm_private_dns_zone.agentsvc,
+    azurerm_private_dns_zone.azure_api_net,
+    azurerm_private_dns_zone.management_azure_api_net,
+    azurerm_private_dns_zone.scm_azure_api_net,
+    azurerm_private_dns_zone.internal_wallet_io_pagopa_it
   ]
 
   spoke_vnet_name = "pagopa-Prod-ITWallet-spoke-italynorth"
