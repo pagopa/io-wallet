@@ -8,7 +8,7 @@ import {
 } from "io-wallet-common/error";
 import { describe, expect, it } from "vitest";
 
-import { consumeNonce } from "@/wallet-instance-request";
+import { consumeNonce } from "@/nonce";
 
 const consume = (deleteNonce: () => TE.TaskEither<Error, void>) =>
   consumeNonce("some-nonce" as NonEmptyString)({
