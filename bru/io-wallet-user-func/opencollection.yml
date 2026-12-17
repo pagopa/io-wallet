@@ -9,9 +9,6 @@ config:
       protocol: http
       hostname: ""
       port: ""
-      auth:
-        username: ""
-        password: ""
       bypassProxy: ""
 bundled: false
 extensions:
