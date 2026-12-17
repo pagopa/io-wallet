@@ -34,42 +34,14 @@ describe("CosmosDbNonceRepository.delete", () => {
     expect(deleteItem).toHaveBeenCalledTimes(1);
   });
 
-  it("maps numeric code 404 to EntityNotFoundError", async () => {
+  it.each([
+    ["numeric code 404", { code: 404 }],
+    ['string code "404"', { code: "404" }],
+    ["statusCode 404", { statusCode: 404 }],
+  ])("maps %s to EntityNotFoundError", async (_label, errorProps) => {
     const deleteItem = vi
       .fn()
-      .mockRejectedValue(Object.assign(new Error("nf"), { code: 404 }));
-    const { repository } = buildRepository(deleteItem);
-
-    const result = await repository.delete("nonce-1")();
-
-    expect(E.isLeft(result)).toBe(true);
-    if (E.isRight(result)) {
-      throw new Error("Expected delete to fail");
-    }
-    expect(result.left).toBeInstanceOf(EntityNotFoundError);
-    expect(result.left.message).toBe("Nonce not found");
-  });
-
-  it('maps string code "404" to EntityNotFoundError', async () => {
-    const deleteItem = vi
-      .fn()
-      .mockRejectedValue(Object.assign(new Error("nf"), { code: "404" }));
-    const { repository } = buildRepository(deleteItem);
-
-    const result = await repository.delete("nonce-1")();
-
-    expect(E.isLeft(result)).toBe(true);
-    if (E.isRight(result)) {
-      throw new Error("Expected delete to fail");
-    }
-    expect(result.left).toBeInstanceOf(EntityNotFoundError);
-    expect(result.left.message).toBe("Nonce not found");
-  });
-
-  it("maps statusCode 404 to EntityNotFoundError", async () => {
-    const deleteItem = vi
-      .fn()
-      .mockRejectedValue(Object.assign(new Error("nf"), { statusCode: 404 }));
+      .mockRejectedValue(Object.assign(new Error("nf"), errorProps));
     const { repository } = buildRepository(deleteItem);
 
     const result = await repository.delete("nonce-1")();
