@@ -9,7 +9,7 @@ You can either import this collection in your Bruno instance or run the collecti
 cd ./bru/io-wallet-user-func
 
 # This will target your local instance
-bru run -r --env Local
+bru run -r Test --env Local
 ```
 
 You can use the Local env as base environment to define custom ones to invoke also the real functions deployed on the target environments.
