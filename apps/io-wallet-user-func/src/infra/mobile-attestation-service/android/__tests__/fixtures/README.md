@@ -12,3 +12,9 @@ Do not reformat these files, otherwise the signatures become invalid.
 - `mediatek-*.pub.pem` are the MediaTek SDK default public keys found in the lk bootloader of the Volla devices: the keys of
   the two sample secure boot certificates and, with exponent 65537 as only its modulus is stored, the key next to the
   AOSP `testkey_rsa2048`.
+- `fairphone-fp6-eos-tee-ec-rkp.pem`, `google-komodo-sb-ec-rkp-approved.pem`, `motorola-g71-tee-rsa-factory.pem` and
+  `xiaomi-raphael-evolutionx-km41-rkp-forged.pem` are real registration chains exported by the ITW Att Auditor test app:
+  a Fairphone 6 running /e/OS 4.5.1 (TEE, RKP, build `NOT_APPROVED`), a Pixel 9 Pro XL running the stock OS (StrongBox, RKP,
+  build `APPROVED`), a moto g71 5G running the stock OS (TEE, factory provisioned key) and a Xiaomi Mi 9T Pro running
+  Evolution X, whose Keymaster 4.1 record, locked and verified, is signed by a key issued by RKP to a Xiaomi device recorded
+  as `orange`: an attestation forged in software.

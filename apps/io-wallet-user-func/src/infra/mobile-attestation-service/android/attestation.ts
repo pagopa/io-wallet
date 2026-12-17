@@ -13,11 +13,18 @@ import * as jose from "jose";
 import * as pkijs from "pkijs";
 
 import { CRL, validateIssuance, validateRevocation } from "@/certificates";
+import { emitTelemetryCustomEvent } from "@/infra/telemetry";
 
 import {
   AOSP_AVB_TEST_KEYS,
   MANUFACTURER_AVB_TEST_KEYS,
 } from "./avb-test-keys";
+import {
+  checkRkpConsistency,
+  isRkpChain,
+  type ProvisioningInfo,
+  readProvisioningInfo,
+} from "./rkp-provisioning";
 
 /**
  * Key attestation extension data schema OID
@@ -152,6 +159,27 @@ export const verifyAttestation = async (
     KEY_OID,
   );
 
+  // Consistency between the attestation records and the provenance of the chain (RKP)
+  const provenance = readProvenance(x509Chain);
+  const consistencyError = checkRkpConsistency({
+    attestationVersions: [leaf, ...(attestKey ? [attestKey] : [])].map(
+      (certificate) => parseKeyDescription(certificate).attestationVersion,
+    ),
+    provisioningInfo: provenance.provisioningInfo,
+    rkp: provenance.rkp,
+    verifiedBootState: getVerifiedBootState(leaf),
+  });
+  if (consistencyError) {
+    emitTelemetryCustomEvent({
+      name: "ANDROID_KEY_ATTESTATION_INCONSISTENT",
+      properties: {
+        check: consistencyError.check,
+        manufacturer: provenance.provisioningInfo?.manufacturer ?? "unknown",
+      },
+    });
+    return { reason: consistencyError.reason, success: false };
+  }
+
   const validateExtensionResult = await validateExtension(leaf, params);
 
   if (!validateExtensionResult.success) {
@@ -169,6 +197,8 @@ export const verifyAttestation = async (
     return validateAttestKeyResult;
   }
 
+  emitNotApprovedBuild(provenance, validateExtensionResult.deviceDetails);
+
   const deviceDetails = {
     ...validateExtensionResult.deviceDetails,
     ...(validateAttestKeyResult.attestKey && {
@@ -182,6 +212,67 @@ export const verifyAttestation = async (
     hardwareKey: validateExtensionResult.hardwareKey,
     success: true,
   };
+};
+
+/**
+ * Reads the provenance of the chain: whether it has been issued by the Remote Key Provisioning servers
+ * and their provisioning information extension. A malformed extension is ignored, as the certificate
+ * is signed by Google and a new format must not reject the genuine devices.
+ * @param x509Chain - The chain of X509Certificate certificates
+ * @returns the provenance of the chain
+ */
+const readProvenance = (
+  x509Chain: readonly X509Certificate[],
+): { provisioningInfo?: ProvisioningInfo; rkp: boolean } => {
+  let provisioningInfo: ProvisioningInfo | undefined;
+  try {
+    provisioningInfo = readProvisioningInfo(x509Chain);
+  } catch (e) {
+    console.warn(`[key attestation] invalid provisioning information: ${e}`);
+  }
+  return { provisioningInfo, rkp: isRkpChain(x509Chain, provisioningInfo) };
+};
+
+/**
+ * Gets the verified boot state of the root of trust of a key attestation, -1 if it is missing (the
+ * missing root of trust is then rejected by {@link validateExtension}).
+ * @param certWithExtension - The certificate containing the key attestation extension
+ * @returns the verified boot state
+ */
+const getVerifiedBootState = (certWithExtension: CertWithExtension) =>
+  parseKeyDescription(certWithExtension).teeEnforced.find(
+    (authorization) => authorization.rootOfTrust,
+  )?.rootOfTrust?.verifiedBootState ?? -1;
+
+/**
+ * Emits the ANDROID_KEY_ATTESTATION_NOT_APPROVED_BUILD telemetry event for a verified (green) OS whose
+ * build has not been approved by the Remote Key Provisioning servers: it is not a certified stock
+ * build, so it is either a custom OS signed with a key of its own (e.g. /e/OS) or a forged attestation.
+ * It doesn't reject the attestation, to assess the check without rejecting stock builds that the RKP
+ * servers haven't approved yet.
+ * @param provenance - The provenance of the chain
+ * @param deviceDetails - The device details of the key attestation
+ */
+const emitNotApprovedBuild = (
+  provenance: { provisioningInfo?: ProvisioningInfo; rkp: boolean },
+  deviceDetails: AndroidDeviceDetails,
+) => {
+  const buildStatus = provenance.provisioningInfo?.buildStatus;
+  if (
+    provenance.rkp &&
+    deviceDetails.verifiedBootState === VERIFIED_BOOT_STATE_VERIFIED &&
+    buildStatus !== undefined &&
+    buildStatus !== "APPROVED"
+  ) {
+    emitTelemetryCustomEvent({
+      name: "ANDROID_KEY_ATTESTATION_NOT_APPROVED_BUILD",
+      properties: {
+        buildStatus,
+        manufacturer: provenance.provisioningInfo?.manufacturer ?? "unknown",
+        verifiedBootKey: deviceDetails.verifiedBootKey ?? "unknown",
+      },
+    });
+  }
 };
 
 /**
