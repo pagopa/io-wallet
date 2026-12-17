@@ -1,3 +1,4 @@
+import { NonEmptyString } from "@pagopa/ts-commons/lib/strings";
 import { randomBytes } from "crypto";
 import { pipe } from "fp-ts/function";
 import * as IOE from "fp-ts/IOEither";
@@ -42,7 +43,7 @@ export const deleteNonce: (
  * fails with an `InvalidNonceError`.
  */
 export const consumeNonce = (
-  nonce: string,
+  nonce: NonEmptyString,
 ): RTE.ReaderTaskEither<NonceEnvironment, Error, void> =>
   pipe(
     nonce,
