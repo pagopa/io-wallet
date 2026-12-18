@@ -230,9 +230,8 @@ export const GetWalletInstanceStatusHandler = H.of((req: H.HttpRequest) =>
                 status: walletInstance.status,
               })
             : pipe(
-                RTE.fromReaderTaskK(revokeWalletInstanceIfCertificateRevoked)(
-                  walletInstance,
-                ),
+                walletInstance,
+                RTE.fromReaderTaskK(revokeWalletInstanceIfCertificateRevoked),
                 RTE.map((details) => ({
                   ...details,
                   status: walletInstance.status,
