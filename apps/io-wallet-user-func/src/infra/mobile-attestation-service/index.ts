@@ -32,6 +32,7 @@ import {
 } from "./android";
 import { ExternalServiceError } from "./android/assertion";
 import { GRAPHENEOS_ALLOWLIST_SNAPSHOT } from "./android/grapheneos-allowlist";
+import { IODEOS_ALLOWLIST_SNAPSHOT } from "./android/iodeos-allowlist";
 import { toClientData, toThumbprint } from "./client-data";
 import {
   parseIosAssertion,
@@ -76,12 +77,16 @@ export class MobileAttestationService implements AttestationService {
 
   /**
    * @param cnf - The attestation service configuration
-   * @param trustedSelfSignedBootKeys - Getter of the allowed GrapheneOS verified boot keys
+   * @param trustedSelfSignedBootKeys - Getter of the allowed verified boot keys of the self-signed OS
+   *   (GrapheneOS and iodéOS)
    */
   constructor(
     cnf: AttestationServiceConfiguration,
     trustedSelfSignedBootKeys: () => ReadonlySet<string> = () =>
-      new Set(GRAPHENEOS_ALLOWLIST_SNAPSHOT.verifiedBootKeys),
+      new Set([
+        ...GRAPHENEOS_ALLOWLIST_SNAPSHOT.verifiedBootKeys,
+        ...IODEOS_ALLOWLIST_SNAPSHOT.verifiedBootKeys,
+      ]),
   ) {
     this.#configuration = cnf;
     this.#trustedSelfSignedBootKeys = trustedSelfSignedBootKeys;
@@ -305,7 +310,7 @@ export interface AndroidAttestationValidationConfig {
   androidSigningCertificateDigests: string[];
   googlePublicKeys: string[];
   httpRequestTimeout: number;
-  /** Getter of the allowed GrapheneOS verified boot keys. */
+  /** Getter of the allowed verified boot keys of the self-signed OS (GrapheneOS and iodéOS). */
   trustedSelfSignedBootKeys: () => ReadonlySet<string>;
 }
 
@@ -319,9 +324,14 @@ export interface AssertionValidationConfig {
   googleAppCredentialsEncoded: string;
   googlePublicKeys: string[];
   httpRequestTimeout: number;
+  /**
+   * Getter of the iodéOS verified boot keys, included in {@link trustedSelfSignedBootKeys}: only used to
+   * report the OS in the telemetry of the hardware key attestation fallback.
+   */
+  iodeOsBootKeys?: () => ReadonlySet<string>;
   iosBundleIdentifiers: string[];
   iOsTeamIdentifier: string;
-  /** Getter of the allowed GrapheneOS verified boot keys. */
+  /** Getter of the allowed verified boot keys of the self-signed OS (GrapheneOS and iodéOS). */
   trustedSelfSignedBootKeys: () => ReadonlySet<string>;
 }
 
@@ -371,6 +381,7 @@ export const verifyAndroidAssertion: (input: {
             androidCrlUrl: config.androidCrlUrl,
             googlePublicKeys: config.googlePublicKeys,
             httpRequestTimeout: config.httpRequestTimeout,
+            iodeOsBootKeys: config.iodeOsBootKeys?.(),
             signatureDigests: config.androidSigningCertificateDigests,
             trustedSelfSignedBootKeys: config.trustedSelfSignedBootKeys(),
           },

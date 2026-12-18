@@ -18,3 +18,7 @@ Do not reformat these files, otherwise the signatures become invalid.
   build `APPROVED`), a moto g71 5G running the stock OS (TEE, factory provisioned key) and a Xiaomi Mi 9T Pro running
   Evolution X, whose Keymaster 4.1 record, locked and verified, is signed by a key issued by RKP to a Xiaomi device recorded
   as `orange`: an attestation forged in software.
+- `iodeos-attestation.json`, `iodeos-attestation.json.minisig` and `iodeos-minisign.pub` are the real files published by iodé
+  on 2026-12-16 at https://gitlab.iode.tech/ota/ota/-/tree/master/signing: the list of the verified boot keys of the
+  relockable iodéOS devices, its minisign signature and the minisign key which signs the iodéOS builds (key id
+  2AFE61744C9B190C, signed with the OpenPGP key of dev@iode.tech).

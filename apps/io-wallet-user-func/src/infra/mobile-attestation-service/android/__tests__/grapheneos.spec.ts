@@ -490,6 +490,24 @@ describe("Telemetry of the key attestation fallback", () => {
     },
   );
 
+  it("should report iodéOS in ANDROID_INTEGRITY_FALLBACK_SUCCEEDED for a key of the iodéOS list", async () => {
+    const params = await setup({ os: "grapheneos" });
+
+    const result = await validateAndroidAssertion({
+      ...params,
+      keyAttestationConfig: {
+        ...params.keyAttestationConfig,
+        iodeOsBootKeys: new Set([GRAPHENEOS_BOOT_KEY]),
+      },
+    })();
+
+    expect(result).toEqual(E.right(undefined));
+    expect(emitTelemetryCustomEvent).toHaveBeenCalledWith({
+      name: "ANDROID_INTEGRITY_FALLBACK_SUCCEEDED",
+      properties: { os: "iodeos", playIntegrity: "missing" },
+    });
+  });
+
   it("should not emit the event when the fallback fails", async () => {
     const result = await validateAndroidAssertion(
       await setup({ freshAttestKey: "new" }),

@@ -149,6 +149,8 @@ export interface AndroidKeyAttestationConfig {
   androidCrlUrl: string;
   googlePublicKeys: string[];
   httpRequestTimeout: number;
+  /** The iodéOS verified boot keys, also in trustedSelfSignedBootKeys, to report the OS in the telemetry. */
+  iodeOsBootKeys?: ReadonlySet<string>;
   signatureDigests: string[];
   trustedSelfSignedBootKeys: ReadonlySet<string>;
 }
@@ -263,7 +265,7 @@ const validateKeyAttestationAssertion = (
  * verdicts that are not valid, it allows to tell the Play Integrity failures from the fallback recoveries:
  * - playIntegrity: why the fallback was used, i.e. the token was missing, its verdict was not valid or the
  *   Play Integrity service was not available;
- * - os: the OS running on the device, i.e. GrapheneOS or the stock OS.
+ * - os: the OS running on the device, i.e. GrapheneOS, iodéOS or the stock OS.
  * @param params - The assertion parameters
  * @param playIntegrityError - The error of the Play Integrity verification
  * @param deviceDetails - The device details of the accepted key attestation
@@ -277,9 +279,14 @@ const emitFallbackSucceeded = (
     name: "ANDROID_INTEGRITY_FALLBACK_SUCCEEDED",
     properties: {
       os:
-        deviceDetails.verifiedBootState === VERIFIED_BOOT_STATE_SELF_SIGNED
-          ? "grapheneos"
-          : "stock",
+        deviceDetails.verifiedBootState !== VERIFIED_BOOT_STATE_SELF_SIGNED
+          ? "stock"
+          : deviceDetails.verifiedBootKey !== undefined &&
+              params.keyAttestationConfig.iodeOsBootKeys?.has(
+                deviceDetails.verifiedBootKey,
+              )
+            ? "iodeos"
+            : "grapheneos",
       playIntegrity: !params.integrityAssertion
         ? "missing"
         : playIntegrityError instanceof ExternalServiceError
@@ -291,8 +298,8 @@ const emitFallbackSucceeded = (
 /**
  * Validates an Android integrity assertion. The Play Integrity token is verified first and, as fallback
  * when it is not provided or not valid, the fresh key attestation sent along with it, following the
- * GrapheneOS attestation compatibility guide: this allows devices running GrapheneOS with a locked
- * bootloader, for which the Play Integrity verdict is not available.
+ * GrapheneOS attestation compatibility guide: this allows devices running GrapheneOS or iodéOS with a
+ * locked bootloader, for which the Play Integrity verdict is not available.
  * https://grapheneos.org/articles/attestation-compatibility-guide
  * @param params - The assertion parameters
  * @returns A TaskEither which is right when the assertion is valid

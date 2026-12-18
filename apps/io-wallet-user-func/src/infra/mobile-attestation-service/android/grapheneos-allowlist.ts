@@ -64,6 +64,11 @@ export const GRAPHENEOS_ALLOWLIST_SNAPSHOT = {
   ],
 };
 
+export interface AttestationKeysFile {
+  timestamp: number;
+  verifiedBootKeys: string[];
+}
+
 export interface GrapheneOsAllowlistOptions {
   /**
    * Content of the GrapheneOS allowed_signers file (https://grapheneos.org/allowed_signers),
@@ -78,21 +83,20 @@ export interface GrapheneOsAllowlistOptions {
   timeoutMs?: number;
 }
 
-interface AttestationKeysFile {
-  timestamp: number;
-  verifiedBootKeys: string[];
-}
-
 /**
- * Parses and validates the GrapheneOS attestation.json file.
+ * Parses and validates an attestation.json file in the GrapheneOS format, also used by iodéOS.
  * @param json - The content of the file.
+ * @param os - The name of the OS, for the error messages.
  * @returns the parsed file.
  * @throws {Error} - If the file doesn't match the expected schema.
  */
-const parseAttestationKeysFile = (json: string): AttestationKeysFile => {
+export const parseAttestationKeysFile = (
+  json: string,
+  os = "GrapheneOS",
+): AttestationKeysFile => {
   const parsed: unknown = JSON.parse(json);
   if (typeof parsed !== "object" || parsed === null) {
-    throw new Error("Invalid GrapheneOS attestation keys file");
+    throw new Error(`Invalid ${os} attestation keys file`);
   }
   const { timestamp, verifiedBootKeys } = parsed as Record<string, unknown>;
   if (
@@ -103,7 +107,7 @@ const parseAttestationKeysFile = (json: string): AttestationKeysFile => {
     typeof timestamp !== "number" ||
     !Number.isInteger(timestamp)
   ) {
-    throw new Error("Invalid GrapheneOS attestation keys file");
+    throw new Error(`Invalid ${os} attestation keys file`);
   }
   return {
     timestamp,
