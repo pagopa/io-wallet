@@ -1,0 +1,188 @@
+info:
+  name: Retrieve the current Wallet Instance status
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/wallet-instances/current/status"
+  headers:
+    - name: fiscal-code
+      value: "{{fc}}"
+    - name: X-Functions-Key
+      value: "{{apiKey}}"
+  auth:
+    type: apikey
+    key: X-Functions-Key
+    value: "{{apiKey}}"
+    placement: header
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody()
+        bru.setEnvVar("current_instance_id", res.body.id)
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Wallet Instance status successfully retrieved
+    request:
+      url: "{{baseUrl}}/wallet-instances/current/status"
+      method: GET
+      headers:
+        - name: fiscal-code
+          value: SPNDNL80R13C555X
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "",
+            "is_revoked": false,
+            "revocation_reason": "CERTIFICATE_REVOKED_BY_ISSUER"
+          }
+  - name: 400 Response
+    description: Validation error
+    request:
+      url: "{{baseUrl}}/wallet-instances/current/status"
+      method: GET
+      headers:
+        - name: fiscal-code
+          value: SPNDNL80R13C555X
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 404 Response
+    description: The specified resource was not found
+    request:
+      url: "{{baseUrl}}/wallet-instances/current/status"
+      method: GET
+      headers:
+        - name: fiscal-code
+          value: SPNDNL80R13C555X
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 422 Response
+    description: Unprocessable Content
+    request:
+      url: "{{baseUrl}}/wallet-instances/current/status"
+      method: GET
+      headers:
+        - name: fiscal-code
+          value: SPNDNL80R13C555X
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 500 Response
+    description: Internal Server Error
+    request:
+      url: "{{baseUrl}}/wallet-instances/current/status"
+      method: GET
+      headers:
+        - name: fiscal-code
+          value: SPNDNL80R13C555X
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 503 Response
+    description: Service Unavailable
+    request:
+      url: "{{baseUrl}}/wallet-instances/current/status"
+      method: GET
+      headers:
+        - name: fiscal-code
+          value: SPNDNL80R13C555X
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+    response:
+      status: 503
+      statusText: Service Unavailable
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }

@@ -1,0 +1,7 @@
+info:
+  name: Invocations with an invalid nonce return 403
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit

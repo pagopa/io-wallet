@@ -1,0 +1,205 @@
+info:
+  name: Revoke a Wallet Instance
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/wallet-instances/:id/status"
+  headers:
+    - name: X-Functions-Key
+      value: "{{apiKey}}"
+  params:
+    - name: id
+      value: ""
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "status": "REVOKED",
+        "fiscal_code": "SPNDNL80R13C555X"
+      }
+  auth:
+    type: apikey
+    key: X-Functions-Key
+    value: "{{apiKey}}"
+    placement: header
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 Response
+    description: Wallet Instance status successfully set
+    request:
+      url: "{{baseUrl}}/wallet-instances/:id/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 400 Response
+    description: Validation error
+    request:
+      url: "{{baseUrl}}/wallet-instances/:id/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 422 Response
+    description: Unprocessable Content
+    request:
+      url: "{{baseUrl}}/wallet-instances/:id/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 500 Response
+    description: Internal Server Error
+    request:
+      url: "{{baseUrl}}/wallet-instances/:id/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 503 Response
+    description: Service Unavailable
+    request:
+      url: "{{baseUrl}}/wallet-instances/:id/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X"
+          }
+    response:
+      status: 503
+      statusText: Service Unavailable
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+
+docs: |
+  Revoke the Wallet Instance associated with the authenticated user.
+  If the Wallet Instance is already revoked, the operation will succeed.

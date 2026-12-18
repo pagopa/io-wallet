@@ -1,0 +1,154 @@
+info:
+  name: Revoke Wallet Instances by fiscal code
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/wallet-instances/status"
+  headers:
+    - name: X-Functions-Key
+      value: "{{apiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "REVOKED",
+        "fiscal_code": "SPNDNL80R13C555X",
+        "reason": "USER_DECEASED"
+      }
+  auth:
+    type: apikey
+    key: X-Functions-Key
+    value: "{{apiKey}}"
+    placement: header
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 Response
+    description: Wallet Instances status successfully set
+    request:
+      url: "{{baseUrl}}/wallet-instances/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X",
+            "reason": "USER_DECEASED"
+          }
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 422 Response
+    description: Unprocessable Content
+    request:
+      url: "{{baseUrl}}/wallet-instances/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X",
+            "reason": "USER_DECEASED"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 500 Response
+    description: Internal Server Error
+    request:
+      url: "{{baseUrl}}/wallet-instances/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X",
+            "reason": "USER_DECEASED"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+  - name: 503 Response
+    description: Service Unavailable
+    request:
+      url: "{{baseUrl}}/wallet-instances/status"
+      method: PUT
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "status": "REVOKED",
+            "fiscal_code": "SPNDNL80R13C555X",
+            "reason": "USER_DECEASED"
+          }
+    response:
+      status: 503
+      statusText: Service Unavailable
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "https://example.com/problem/constraint-violation",
+            "title": "",
+            "status": 500,
+            "detail": "There was an error processing the request",
+            "instance": ""
+          }
+
+docs: |
+  Revoke all valid Wallet Instances associated with the specified fiscal code.
