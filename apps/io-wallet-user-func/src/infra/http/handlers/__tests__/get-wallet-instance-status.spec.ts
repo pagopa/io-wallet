@@ -2,7 +2,6 @@
 import * as H from "@pagopa/handler-kit";
 import * as L from "@pagopa/logger";
 import { FiscalCode, NonEmptyString } from "@pagopa/ts-commons/lib/strings";
-import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
 import { ServiceUnavailableError } from "io-wallet-common/error";
@@ -190,16 +189,23 @@ describe("GetWalletInstanceStatusHandler", () => {
       logger,
       walletInstanceRepository: {
         ...walletInstanceRepository,
-        getByUserId: (...args) =>
-          pipe(
-            walletInstanceRepository.getByUserId(...args),
-            TE.map(
-              O.map((instance) => {
-                const withoutStatus = { ...instance };
-                delete withoutStatus.status;
-                return withoutStatus;
-              }),
-            ),
+        getByUserId: () =>
+          TE.right(
+            O.some({
+              createdAt: new Date(),
+              hardwareKey: {
+                crv: "P-256",
+                kty: "EC",
+                x: "z3PTdkV20dwTADp2Xur5AXqLbQz7stUbvRNghMQu1rY",
+                y: "Z7MC2EHmlPuoYDRVfy-upr_06-lBYobEk_TCwuSb2ho",
+              },
+              id: "123" as NonEmptyString,
+              isRevoked: true,
+              revocationReason: "CERTIFICATE_REVOKED_BY_ISSUER",
+              revokedAt: new Date(),
+              signCount: 0,
+              userId: "AAA" as FiscalCode,
+            }),
           ),
       },
     });
