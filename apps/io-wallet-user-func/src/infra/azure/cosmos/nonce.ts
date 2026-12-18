@@ -1,5 +1,5 @@
 import { Container, Database } from "@azure/cosmos";
-import * as E from "fp-ts/lib/Either";
+import { pipe } from "fp-ts/lib/function";
 import * as TE from "fp-ts/lib/TaskEither";
 import { EntityNotFoundError } from "io-wallet-common/error";
 
@@ -22,19 +22,16 @@ export class CosmosDbNonceRepository implements NonceRepository {
   The 404 is reported as an `EntityNotFoundError`
   */
   delete(nonce: string): TE.TaskEither<Error, void> {
-    return async () => {
-      try {
+    return pipe(
+      TE.tryCatch(async () => {
         await this.#container.item(nonce, nonce).delete();
-        return E.right(undefined);
-      } catch (e) {
-        const error = toCosmosError("Error deleting nonce")(e);
-        return E.left(
-          error instanceof CosmosNotFoundError
-            ? new EntityNotFoundError("Nonce not found")
-            : error,
-        );
-      }
-    };
+      }, toCosmosError("Error deleting nonce")),
+      TE.mapLeft((error) =>
+        error instanceof CosmosNotFoundError
+          ? new EntityNotFoundError("Nonce not found")
+          : error,
+      ),
+    );
   }
 
   insert(nonce: string) {
