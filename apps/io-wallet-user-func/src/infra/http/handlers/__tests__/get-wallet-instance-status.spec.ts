@@ -205,7 +205,20 @@ describe("GetWalletInstanceStatusHandler", () => {
     });
 
     const result = await handler();
-    expect(result).toHaveProperty("right.statusCode", 200);
+    expect(result).toEqual({
+      _tag: "Right",
+      right: {
+        body: {
+          id: "123",
+          is_revoked: true,
+          revocation_reason: "CERTIFICATE_REVOKED_BY_ISSUER",
+        },
+        headers: expect.objectContaining({
+          "Content-Type": "application/json",
+        }),
+        statusCode: 200,
+      },
+    });
     expect(result).not.toHaveProperty("right.body.status");
   });
 
