@@ -1,5 +1,11 @@
 # io-wallet-user-func
 
+## 5.5.0
+
+### Minor Changes
+
+- e3e167a: Return the wallet instance's status list reference in `GET /wallet-instances/{id}/status` when available.
+
 ## 5.4.0
 
 ### Minor Changes
