@@ -111,18 +111,16 @@ module "cosmos" {
   user_assigned_managed_identity_id = module.ids.psn_identity.id
 
   throughput = {
-    wallet_instances         = 20000
-    nonces                   = 40000
-    whitelisted_fiscal_codes = 12000
-    certificates             = 10000
-    keys                     = 10000
-    status_list_catalogs     = 10000
-    status_list_pages        = 10000
-    status_list_routing      = 10000
+    wallet_instances         = 10000
+    nonces                   = 10000
+    whitelisted_fiscal_codes = 10000
+    keys                     = 1000
+    status_list_catalogs     = 1000
+    status_list_pages        = 1000
+    status_list_routing      = 1000
     uat = {
       wallet_instances         = 4000
       nonces                   = 2000
-      certificates             = 2000
       keys                     = 2000
       whitelisted_fiscal_codes = 2000
       status_list_catalogs     = 2000
@@ -166,11 +164,10 @@ module "function_apps" {
   resource_group_name = data.azurerm_resource_group.wallet.name
   subscription_id     = data.azurerm_subscription.current.subscription_id
 
-  cidr_subnet_support_func   = "10.100.5.0/24"
-  cidr_subnet_user_func      = "10.100.4.0/24"
-  cidr_subnet_user_func_02   = "10.100.10.0/24"
-  cidr_subnet_user_uat_func  = "10.100.7.0/24"
-  cidr_subnet_whitelist_func = "10.100.9.0/24"
+  cidr_subnet_support_func  = "10.100.5.0/24"
+  cidr_subnet_user_func     = "10.100.4.0/24"
+  cidr_subnet_user_func_02  = "10.100.10.0/24"
+  cidr_subnet_user_uat_func = "10.100.7.0/24"
 
   subnet_route_table_id = data.azurerm_route_table.spoke.id
 
@@ -210,14 +207,12 @@ module "function_apps" {
 
   user_func = local.user_func
 
-  health_check_path_user      = "/api/wallet/v1/health"
-  health_check_path_user_uat  = "/api/wallet/v1/health"
-  health_check_path_support   = "/api/wallet/v1/health"
-  health_check_path_whitelist = "/api/health"
+  health_check_path_user     = "/api/wallet/v1/health"
+  health_check_path_user_uat = "/api/wallet/v1/health"
+  health_check_path_support  = "/api/wallet/v1/health"
 
-  wallet_instance_storage_account_url           = format("https://%s.queue.core.windows.net", module.storage_accounts.wallet.name)
-  wallet_instance_storage_account_name          = module.storage_accounts.wallet.name
-  whitelisted_fiscal_codes_storage_account_name = module.storage_accounts.wallet.name
+  wallet_instance_storage_account_url  = format("https://%s.queue.core.windows.net", module.storage_accounts.wallet.name)
+  wallet_instance_storage_account_name = module.storage_accounts.wallet.name
 
   wallet_instance_storage_account_uat_name = module.storage_accounts.wallet_uat.name
   wallet_instance_storage_account_uat_url  = format("https://%s.queue.core.windows.net", module.storage_accounts.wallet_uat.name)
@@ -293,10 +288,6 @@ module "iam" {
     support_func = {
       principal_id         = module.function_apps.function_app_support.principal_id
       staging_principal_id = module.function_apps.function_app_support.staging_principal_id
-    }
-    whitelist_func = {
-      principal_id         = module.function_apps.function_app_whitelist.principal_id
-      staging_principal_id = module.function_apps.function_app_whitelist.staging_principal_id
     }
     user_func_uat = {
       principal_id         = module.function_apps.function_app_user_uat.principal_id
