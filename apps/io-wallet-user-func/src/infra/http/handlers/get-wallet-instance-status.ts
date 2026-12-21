@@ -206,7 +206,9 @@ const toWalletInstanceStatusApiModel = ({
   ...("revocationReason" in walletInstanceRevocationDetails
     ? { revocation_reason: walletInstanceRevocationDetails.revocationReason }
     : {}),
-  ...(status && { status }),
+  ...(status && {
+    status: { index: status.index, status_list_id: status.statusListId },
+  }),
 });
 
 export const GetWalletInstanceStatusHandler = H.of((req: H.HttpRequest) =>

@@ -42,6 +42,11 @@ describe("GetWalletInstanceStatusHandler", () => {
     statusListId: "e2b3229b-07c1-43b4-9713-47ec03f8df51" as NonEmptyString,
   };
 
+  const expectedStatus = {
+    index: status.index,
+    status_list_id: status.statusListId,
+  };
+
   const walletInstanceRepository: WalletInstanceRepository = {
     batchPatch: () => TE.right(undefined),
     getByUserId: () =>
@@ -116,7 +121,7 @@ describe("GetWalletInstanceStatusHandler", () => {
         body: {
           id: "123",
           is_revoked: false,
-          status,
+          status: expectedStatus,
         },
         headers: expect.objectContaining({
           "Content-Type": "application/json",
@@ -170,7 +175,7 @@ describe("GetWalletInstanceStatusHandler", () => {
           id: "123",
           is_revoked: true,
           revocation_reason: "CERTIFICATE_REVOKED_BY_ISSUER",
-          status,
+          status: expectedStatus,
         },
         headers: expect.objectContaining({
           "Content-Type": "application/json",
@@ -626,7 +631,7 @@ describe("GetWalletInstanceStatusHandler", () => {
           id: "123",
           is_revoked: true,
           revocation_reason: "CERTIFICATE_REVOKED_BY_ISSUER",
-          status,
+          status: expectedStatus,
         },
         headers: expect.objectContaining({
           "Content-Type": "application/json",
@@ -662,7 +667,7 @@ describe("GetWalletInstanceStatusHandler", () => {
         body: {
           id: "123",
           is_revoked: false,
-          status,
+          status: expectedStatus,
         },
         headers: expect.objectContaining({
           "Content-Type": "application/json",
@@ -691,7 +696,7 @@ describe("GetWalletInstanceStatusHandler", () => {
         body: {
           id: "123",
           is_revoked: false,
-          status,
+          status: expectedStatus,
         },
         headers: expect.objectContaining({
           "Content-Type": "application/json",
@@ -722,7 +727,7 @@ describe("GetWalletInstanceStatusHandler", () => {
         body: {
           id: "123",
           is_revoked: false,
-          status,
+          status: expectedStatus,
         },
         headers: expect.objectContaining({
           "Content-Type": "application/json",
@@ -754,7 +759,7 @@ describe("GetWalletInstanceStatusHandler", () => {
           id: "123",
           is_revoked: true,
           revocation_reason: "CERTIFICATE_REVOKED_BY_ISSUER",
-          status,
+          status: expectedStatus,
         },
         headers: expect.objectContaining({
           "Content-Type": "application/json",
