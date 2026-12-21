@@ -58,6 +58,10 @@ locals {
     support_v1 = "/api/wallet/v1"
   }
 
+  apim_naming      = merge(local.environment, { name = "apps" })
+  apim_name        = provider::dx::resource_name(merge(local.apim_naming, { resource_type = "api_management" }))
+  apim_record_name = "apim"
+
   tags = {
     BusinessUnit = "IT-Wallet"
     CostCenter   = "TS000 - Tecnologia e Servizi"
