@@ -300,12 +300,12 @@ components:
             status:
               description: Reference to the status list entry, when available.
               type: object
-              required: [index, statusListId]
+              required: [index, status_list_id]
               properties:
                 index:
                   type: integer
                   minimum: 0
-                statusListId:
+                status_list_id:
                   type: string
                   minLength: 1
     NonceDetailView:
