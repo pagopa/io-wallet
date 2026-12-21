@@ -1,0 +1,7 @@
+info:
+  name: Create Wallet Instance with 'nonce' param
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit

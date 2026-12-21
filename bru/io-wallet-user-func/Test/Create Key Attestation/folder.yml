@@ -1,0 +1,7 @@
+info:
+  name: Create Key Attestation
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
