@@ -121,7 +121,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WalletInstanceData"
+                $ref: "#/components/schemas/WalletInstanceDataWithStatusList"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -321,6 +321,22 @@ components:
         id: string
         is_revoked: true
         revocation_reason: CERTIFICATE_REVOKED_BY_ISSUER
+    WalletInstanceDataWithStatusList:
+      allOf:
+        - $ref: "#/components/schemas/WalletInstanceData"
+        - type: object
+          properties:
+            status:
+              description: Reference to the status list entry, when available.
+              type: object
+              required: [index, status_list_id]
+              properties:
+                index:
+                  type: integer
+                  minimum: 0
+                status_list_id:
+                  type: string
+                  minLength: 1
     NonceDetailView:
       required:
         - nonce
