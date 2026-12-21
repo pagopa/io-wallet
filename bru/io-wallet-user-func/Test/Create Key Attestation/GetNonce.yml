@@ -1,7 +1,7 @@
 info:
-  name: Returns a randomly generated nonce
+  name: GetNonce
   type: http
-  seq: 7
+  seq: 1
 
 http:
   method: GET

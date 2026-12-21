@@ -1,5 +1,5 @@
 info:
-  name: Create a wallet instance
+  name: CreateWalletInstance
   type: http
   seq: 2
 

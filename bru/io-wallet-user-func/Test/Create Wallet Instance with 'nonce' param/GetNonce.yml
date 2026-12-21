@@ -1,5 +1,5 @@
 info:
-  name: Returns a randomly generated nonce
+  name: GetNonce
   type: http
   seq: 1
 

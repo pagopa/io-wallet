@@ -1,5 +1,5 @@
 info:
-  name: Create Key Attestation
+  name: CreateKeyAttestation
   type: http
   seq: 2
 

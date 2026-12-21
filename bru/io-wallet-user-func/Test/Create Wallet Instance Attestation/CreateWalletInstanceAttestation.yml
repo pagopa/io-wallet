@@ -1,5 +1,5 @@
 info:
-  name: Create Wallet Instance Attestation
+  name: CreateWalletInstanceAttestation
   type: http
   seq: 2
 

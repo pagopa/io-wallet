@@ -1,5 +1,5 @@
 info:
-  name: Revoke Wallet Instances by fiscal code
+  name: SetWalletInstancesStatus
   type: http
   seq: 7
 
