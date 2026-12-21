@@ -16,6 +16,13 @@ export class HealthCheckError extends Error {
   }
 }
 
+export class InvalidNonceError extends Error {
+  name = "InvalidNonceError";
+  constructor(message = "The provided nonce is not valid") {
+    super(message);
+  }
+}
+
 export class ServiceUnavailableError extends Error {
   name = "ServiceUnavailable";
   constructor(cause?: string) {

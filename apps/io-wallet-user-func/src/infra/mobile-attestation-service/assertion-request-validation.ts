@@ -13,13 +13,12 @@ import {
   verifyAndroidAssertion,
   verifyIosAssertion,
 } from "@/infra/mobile-attestation-service";
-import { NonceEnvironment } from "@/nonce";
+import { consumeNonce, NonceEnvironment } from "@/nonce";
 import { isLoadTestUser } from "@/user";
 import {
   getValidWalletInstanceByUserId,
   WalletInstanceEnvironment,
 } from "@/wallet-instance";
-import { consumeNonce } from "@/wallet-instance-request";
 
 export interface KeyAttestationAssertion extends BaseAssertion {
   keysThumbprints: readonly string[];

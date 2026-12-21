@@ -32,6 +32,24 @@ resource "azurerm_route_table" "spoke" {
 
   route = [
     {
+      name                   = "Direct-To-VPNGateway"
+      address_prefix         = "10.251.0.0/27"
+      next_hop_in_ip_address = null
+      next_hop_type          = "VnetLocal"
+    },
+    {
+      name                   = "Directo-To-AppGw"
+      address_prefix         = "10.251.0.128/26"
+      next_hop_in_ip_address = null
+      next_hop_type          = "VnetLocal"
+    },
+    {
+      name                   = "ApplicationGatewaySubnet1"
+      address_prefix         = "10.251.3.0/24"
+      next_hop_in_ip_address = "10.251.0.68"
+      next_hop_type          = "VirtualAppliance"
+    },
+    {
       name                   = "ApplicationGatewaySubnet"
       address_prefix         = "10.210.0.128/26"
       next_hop_in_ip_address = local.networking.firewall_ip
@@ -70,15 +88,15 @@ resource "azurerm_route_table" "spoke" {
     {
       name                   = "AllowP2SVPN"
       address_prefix         = "172.16.201.0/24" # from Hub Gateway configuration
-      next_hop_type          = "VirtualNetworkGateway"
       next_hop_in_ip_address = null
+      next_hop_type          = "VirtualNetworkGateway"
     },
     {
       # https://learn.microsoft.com/en-us/azure/api-management/api-management-using-with-internal-vnet#force-tunnel-traffic-to-on-premises-firewall-using-expressroute-or-network-virtual-appliance
       name                   = "APIM"
       address_prefix         = "ApiManagement"
-      next_hop_type          = "Internet"
       next_hop_in_ip_address = null
+      next_hop_type          = "Internet"
     }
   ]
 
