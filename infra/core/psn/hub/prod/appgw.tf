@@ -42,9 +42,13 @@ resource "azurerm_application_gateway" "hub" {
   }
 
   sku {
-    name     = "WAF_v2"
-    tier     = "WAF_v2"
-    capacity = 125
+    name = "WAF_v2"
+    tier = "WAF_v2"
+  }
+
+  autoscale_configuration {
+    min_capacity = 15
+    max_capacity = 100
   }
 
   gateway_ip_configuration {

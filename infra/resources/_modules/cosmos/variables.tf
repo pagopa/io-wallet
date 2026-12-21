@@ -52,7 +52,6 @@ variable "throughput" {
     wallet_instances         = optional(number, 8000)
     nonces                   = optional(number, 4000)
     whitelisted_fiscal_codes = optional(number, 8000)
-    certificates             = optional(number, 8000)
     keys                     = optional(number, 8000)
     status_list_catalogs     = optional(number, 4000)
     status_list_pages        = optional(number, 4000)
@@ -62,7 +61,6 @@ variable "throughput" {
     uat = optional(object({
       wallet_instances         = optional(number, 1000)
       nonces                   = optional(number, 1000)
-      certificates             = optional(number, 1000)
       keys                     = optional(number, 1000)
       whitelisted_fiscal_codes = optional(number, 1000)
       status_list_catalogs     = optional(number, 1000)
