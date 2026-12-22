@@ -119,7 +119,7 @@ resource "azurerm_virtual_network_peering" "hub_to_spoke" {
 resource "azurerm_private_dns_zone_virtual_network_link" "hub" {
   provider = azurerm.hub
 
-  for_each = toset(local.private_dns_zones_hub_links)
+  for_each = { for zone in local.private_dns_zones_hub_links : zone.name => zone.id }
 
   name                = data.azurerm_virtual_network.hub.name
   private_dns_zone_id = each.value
@@ -131,7 +131,7 @@ resource "azurerm_private_dns_zone_virtual_network_link" "hub" {
 resource "azurerm_private_dns_zone_virtual_network_link" "spoke" {
   provider = azurerm.hub
 
-  for_each = toset(local.private_dns_zones_spoke_links)
+  for_each = { for zone in local.private_dns_zones_spoke_links : zone.name => zone.id }
 
   name                = local.spoke_vnet_name
   private_dns_zone_id = each.value

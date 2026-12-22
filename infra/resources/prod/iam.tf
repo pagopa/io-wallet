@@ -10,27 +10,10 @@ module "admins_roles" {
   for_each = local.admin_ids
 
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = each.value
   subscription_id = data.azurerm_subscription.current.subscription_id
-
-  cosmos = [
-    {
-      account_name        = module.cosmos.apps.name
-      resource_group_name = module.cosmos.apps.resource_group_name
-      database            = module.cosmos.apps.database_name
-      description         = "Allow admins to manage Cosmos DB"
-      role                = "writer"
-    },
-    {
-      account_name        = module.cosmos.apps.name
-      resource_group_name = module.cosmos.apps.resource_group_name
-      database            = module.cosmos.apps.database_name_uat
-      description         = "Allow admins to manage Cosmos DB"
-      role                = "writer"
-    }
-  ]
 
   key_vault = [
     {
