@@ -196,16 +196,19 @@ const revokeWalletInstanceIfCertificateRevoked: (
     RTE.matchW(() => ({ id: walletInstance.id, isRevoked: false }), identity),
   );
 
-const toWalletInstanceStatusApiModel = (
-  walletInstanceRevocationDetails:
-    | WalletInstanceRevocationDetails
-    | WalletInstanceValidId,
-) => ({
+const toWalletInstanceStatusApiModel = ({
+  status,
+  ...walletInstanceRevocationDetails
+}: Pick<WalletInstance, "status"> &
+  (WalletInstanceRevocationDetails | WalletInstanceValidId)) => ({
   id: walletInstanceRevocationDetails.id,
   is_revoked: walletInstanceRevocationDetails.isRevoked,
   ...("revocationReason" in walletInstanceRevocationDetails
     ? { revocation_reason: walletInstanceRevocationDetails.revocationReason }
     : {}),
+  ...(status && {
+    status: { index: status.index, status_list_id: status.statusListId },
+  }),
 });
 
 export const GetWalletInstanceStatusHandler = H.of((req: H.HttpRequest) =>
@@ -224,11 +227,16 @@ export const GetWalletInstanceStatusHandler = H.of((req: H.HttpRequest) =>
                 id: walletInstance.id,
                 isRevoked: walletInstance.isRevoked,
                 revocationReason: walletInstance.revocationReason,
+                status: walletInstance.status,
               })
             : pipe(
-                revokeWalletInstanceIfCertificateRevoked,
-                RTE.fromReaderTaskK,
-              )(walletInstance),
+                walletInstance,
+                RTE.fromReaderTaskK(revokeWalletInstanceIfCertificateRevoked),
+                RTE.map((revocationDetails) => ({
+                  ...revocationDetails,
+                  status: walletInstance.status,
+                })),
+              ),
         ),
         RTE.map(toWalletInstanceStatusApiModel),
         RTE.map(H.successJson),

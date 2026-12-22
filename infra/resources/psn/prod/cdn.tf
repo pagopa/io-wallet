@@ -62,6 +62,14 @@ resource "azurerm_storage_account" "cdn_uat" {
   tags = local.tags
 }
 
+resource "azurerm_security_center_storage_defender" "cdn" {
+  storage_account_id                          = azurerm_storage_account.cdn.id
+  override_subscription_settings_enabled      = true
+  malware_scanning_on_upload_enabled          = true
+  malware_scanning_on_upload_cap_gb_per_month = 10
+  sensitive_data_discovery_enabled            = true
+}
+
 resource "azurerm_storage_account_static_website" "cdn" {
   storage_account_id = azurerm_storage_account.cdn.id
   index_document     = "index.html"

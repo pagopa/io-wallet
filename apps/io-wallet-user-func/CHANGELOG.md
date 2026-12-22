@@ -1,5 +1,23 @@
 # io-wallet-user-func
 
+## 5.5.0
+
+### Minor Changes
+
+- e3e167a: Return the wallet instance's status list reference in `GET /wallet-instances/{id}/status` when available.
+
+## 5.4.0
+
+### Minor Changes
+
+- b37a6d9: Added `nonce` request parameter to the wallet instance creation API and deprecated `challenge`. Exactly one of the two must be provided.
+
+## 5.3.1
+
+### Patch Changes
+
+- af637df: Skip credential revocation during wallet instance renewal.
+
 ## 5.3.0
 
 ### Minor Changes

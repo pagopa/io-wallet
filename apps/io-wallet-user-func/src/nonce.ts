@@ -1,7 +1,10 @@
+import { NonEmptyString } from "@pagopa/ts-commons/lib/strings";
 import { randomBytes } from "crypto";
+import { pipe } from "fp-ts/function";
 import * as IOE from "fp-ts/IOEither";
 import * as RTE from "fp-ts/lib/ReaderTaskEither";
 import * as TE from "fp-ts/lib/TaskEither";
+import { EntityNotFoundError, InvalidNonceError } from "io-wallet-common/error";
 
 export interface NonceEnvironment {
   nonceRepository: NonceRepository;
@@ -30,3 +33,22 @@ export const deleteNonce: (
   (nonce) =>
   ({ nonceRepository }) =>
     nonceRepository.delete(nonce);
+
+/**
+ * This function is used for nonce validation and consumption. Instead of checking if the nonce
+ * exists and then deleting it, we delete it directly to ensure an atomic
+ * operation.
+ *
+ * If the nonce is valid, it is consumed; if it does not exist, the operation
+ * fails with an `InvalidNonceError`.
+ */
+export const consumeNonce = (
+  nonce: NonEmptyString,
+): RTE.ReaderTaskEither<NonceEnvironment, Error, void> =>
+  pipe(
+    nonce,
+    deleteNonce,
+    RTE.mapLeft((error) =>
+      error instanceof EntityNotFoundError ? new InvalidNonceError() : error,
+    ),
+  );

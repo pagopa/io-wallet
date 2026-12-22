@@ -5,6 +5,7 @@ import * as L from "@pagopa/logger";
 import { FiscalCode, NonEmptyString } from "@pagopa/ts-commons/lib/strings";
 import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
+import { EntityNotFoundError } from "io-wallet-common/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AttestationService } from "@/attestation-service";
@@ -20,17 +21,28 @@ import { CreateWalletInstanceHandler } from "../create-wallet-instance";
 const mockFiscalCode = "AAACCC94E17H501P" as FiscalCode;
 
 describe("CreateWalletInstanceHandler", () => {
-  const { attestation, challenge, keyId } = iOSMockData;
+  const { attestation, keyId, nonce } = iOSMockData;
 
   const walletInstanceRequest = {
-    challenge,
+    fiscal_code: mockFiscalCode,
+    hardware_key_tag: keyId,
+    key_attestation: attestation,
+    nonce,
+  };
+
+  const deleteNonceSpy = vi.fn<NonceRepository["delete"]>(() =>
+    TE.right(void 0),
+  );
+
+  const walletInstanceRequestWithChallenge = {
+    challenge: nonce,
     fiscal_code: mockFiscalCode,
     hardware_key_tag: keyId,
     key_attestation: attestation,
   };
 
   const nonceRepository: NonceRepository = {
-    delete: () => TE.right(void 0),
+    delete: deleteNonceSpy,
     insert: () => TE.left(new Error("not implemented")),
   };
 
@@ -127,6 +139,7 @@ describe("CreateWalletInstanceHandler", () => {
       }),
     });
 
+    expect(deleteNonceSpy).toHaveBeenCalledWith(nonce);
     expect(sendMessageSpy).toHaveBeenCalledTimes(1);
     expect(allocateStatusBindingSpy).toHaveBeenCalledTimes(1);
     expect(insertWalletInstanceSpy).toHaveBeenCalledWith(
@@ -203,6 +216,89 @@ describe("CreateWalletInstanceHandler", () => {
     expect(sendMessageSpy).not.toHaveBeenCalled();
   });
 
+  it("should return a 204 HTTP response and consume the nonce when the request contains only `challenge`", async () => {
+    const req = {
+      ...H.request("https://wallet-provider.example.org"),
+      body: walletInstanceRequestWithChallenge,
+      method: "POST",
+    };
+    const handler = CreateWalletInstanceHandler({
+      attestationService: mockAttestationService,
+      credentialRepository,
+      input: req,
+      inputDecoder: H.HttpRequest,
+      logger,
+      nonceRepository,
+      queueClient,
+      statusListAllocator,
+      walletInstanceRepository,
+    });
+
+    await expect(handler()).resolves.toEqual({
+      _tag: "Right",
+      right: expect.objectContaining({ statusCode: 204 }),
+    });
+
+    expect(deleteNonceSpy).toHaveBeenCalledWith(nonce);
+  });
+
+  it("should return a 422 HTTP response when the request contains both `nonce` and `challenge`", async () => {
+    const req = {
+      ...H.request("https://wallet-provider.example.org"),
+      body: { ...walletInstanceRequest, challenge: nonce },
+      method: "POST",
+    };
+    const handler = CreateWalletInstanceHandler({
+      attestationService: mockAttestationService,
+      credentialRepository,
+      input: req,
+      inputDecoder: H.HttpRequest,
+      logger,
+      nonceRepository,
+      queueClient,
+      statusListAllocator,
+      walletInstanceRepository,
+    });
+
+    await expect(handler()).resolves.toEqual({
+      _tag: "Right",
+      right: expect.objectContaining({ statusCode: 422 }),
+    });
+
+    expect(deleteNonceSpy).not.toHaveBeenCalled();
+    expect(insertWalletInstanceSpy).not.toHaveBeenCalled();
+  });
+
+  it("should return a 422 HTTP response when the request contains neither `nonce` nor `challenge`", async () => {
+    const req = {
+      ...H.request("https://wallet-provider.example.org"),
+      body: {
+        fiscal_code: walletInstanceRequestWithChallenge.fiscal_code,
+        hardware_key_tag: walletInstanceRequestWithChallenge.hardware_key_tag,
+        key_attestation: walletInstanceRequestWithChallenge.key_attestation,
+      },
+      method: "POST",
+    };
+    const handler = CreateWalletInstanceHandler({
+      attestationService: mockAttestationService,
+      credentialRepository,
+      input: req,
+      inputDecoder: H.HttpRequest,
+      logger,
+      nonceRepository,
+      queueClient,
+      statusListAllocator,
+      walletInstanceRepository,
+    });
+
+    await expect(handler()).resolves.toEqual({
+      _tag: "Right",
+      right: expect.objectContaining({ statusCode: 422 }),
+    });
+
+    expect(deleteNonceSpy).not.toHaveBeenCalled();
+  });
+
   it("should return a 422 HTTP response on invalid body", async () => {
     const req = {
       ...H.request("https://wallet-provider.example.org"),
@@ -234,7 +330,7 @@ describe("CreateWalletInstanceHandler", () => {
     });
   });
 
-  it("should return a 500 HTTP response on validateChallenge error", async () => {
+  it("should return a 500 HTTP response on validateNonce error", async () => {
     const nonceRepositoryThatFailsOnDelete: NonceRepository = {
       delete: () => TE.left(new Error("failed on delete!")),
       insert: () => TE.left(new Error("not implemented")),
@@ -265,6 +361,41 @@ describe("CreateWalletInstanceHandler", () => {
         statusCode: 500,
       }),
     });
+  });
+
+  it("should return a 403 HTTP response when the nonce is not found", async () => {
+    const nonceRepositoryThatFailsOnDelete: NonceRepository = {
+      delete: () => TE.left(new EntityNotFoundError("Nonce not found")),
+      insert: () => TE.left(new Error("not implemented")),
+    };
+    const req = {
+      ...H.request("https://wallet-provider.example.org"),
+      body: walletInstanceRequest,
+      method: "POST",
+    };
+    const handler = CreateWalletInstanceHandler({
+      attestationService: mockAttestationService,
+      credentialRepository,
+      input: req,
+      inputDecoder: H.HttpRequest,
+      logger,
+      nonceRepository: nonceRepositoryThatFailsOnDelete,
+      queueClient,
+      statusListAllocator,
+      walletInstanceRepository,
+    });
+
+    await expect(handler()).resolves.toEqual({
+      _tag: "Right",
+      right: expect.objectContaining({
+        headers: expect.objectContaining({
+          "Content-Type": "application/problem+json",
+        }),
+        statusCode: 403,
+      }),
+    });
+
+    expect(insertWalletInstanceSpy).not.toHaveBeenCalled();
   });
 
   it("should return a 500 HTTP response on insertWalletInstance error", async () => {
@@ -424,6 +555,88 @@ describe("CreateWalletInstanceHandler", () => {
     });
 
     expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
+  });
+
+  const walletInstanceId = "wallet-instance-id" as NonEmptyString;
+  const batchPatch = vi.fn(() => TE.right(undefined));
+
+  const createWalletInstance = (isRenewal?: boolean) =>
+    CreateWalletInstanceHandler({
+      attestationService: mockAttestationService,
+      credentialRepository,
+      input: {
+        ...H.request("https://wallet-provider.example.org"),
+        body:
+          isRenewal === undefined
+            ? walletInstanceRequest
+            : { ...walletInstanceRequest, is_renewal: isRenewal },
+        method: "POST",
+      },
+      inputDecoder: H.HttpRequest,
+      logger,
+      nonceRepository,
+      queueClient,
+      statusListAllocator,
+      walletInstanceRepository: {
+        ...walletInstanceRepository,
+        batchPatch,
+        getValidByUserIdExcludingOne: () =>
+          TE.right(
+            O.some([
+              {
+                createdAt: new Date(),
+                deviceDetails: { platform: "ios" },
+                hardwareKey: iOSMockData.hardwareKey,
+                id: walletInstanceId,
+                isRevoked: false,
+                signCount: 0,
+                userId: mockFiscalCode,
+              },
+            ]),
+          ),
+      },
+    })();
+
+  it("should revoke credentials when is_renewal is false", async () => {
+    await expect(createWalletInstance(false)).resolves.toMatchObject({
+      right: expect.objectContaining({
+        statusCode: 204,
+      }),
+    });
+
+    expect(batchPatch).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: walletInstanceId })],
+      mockFiscalCode,
+    );
+    expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
+  });
+
+  it("should revoke credentials when is_renewal is omitted", async () => {
+    await expect(createWalletInstance()).resolves.toMatchObject({
+      right: expect.objectContaining({
+        statusCode: 204,
+      }),
+    });
+
+    expect(batchPatch).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: walletInstanceId })],
+      mockFiscalCode,
+    );
+    expect(revokeAllCredentialsSpy).toHaveBeenCalledWith(mockFiscalCode);
+  });
+
+  it("should skip credential revocation when is_renewal is true", async () => {
+    await expect(createWalletInstance(true)).resolves.toMatchObject({
+      right: expect.objectContaining({
+        statusCode: 204,
+      }),
+    });
+
+    expect(batchPatch).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: walletInstanceId })],
+      mockFiscalCode,
+    );
+    expect(revokeAllCredentialsSpy).not.toHaveBeenCalled();
   });
 
   it("should return a 204 HTTP response when revokeAllCredentials fails", async () => {

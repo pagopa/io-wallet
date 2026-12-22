@@ -16,6 +16,7 @@ import {
 } from "@/attestation-service";
 import { revokeAllCredentials } from "@/credential";
 import { enqueue } from "@/infra/azure/storage/queue";
+import { consumeNonce } from "@/nonce";
 import { allocateStatusListBinding, StatusListAllocator } from "@/status-list";
 import { sendTelemetryExceptionWithBody } from "@/telemetry";
 import { isLoadTestUser } from "@/user";
@@ -24,15 +25,20 @@ import {
   insertWalletInstance,
   revokeUserValidWalletInstancesExceptOne,
 } from "@/wallet-instance";
-import { consumeNonce, WalletInstanceRequest } from "@/wallet-instance-request";
+import { WalletInstanceRequest } from "@/wallet-instance-request";
 
 const WalletInstanceRequestPayload = t.intersection([
   t.type({
-    challenge: NonEmptyString,
     fiscal_code: FiscalCode,
     hardware_key_tag: NonEmptyString,
     key_attestation: NonEmptyString,
   }),
+  // Exactly one of `nonce` or `challenge` must be provided.
+  // `challenge` is deprecated and kept only for the migration grace period.
+  t.union([
+    t.type({ challenge: t.undefined, nonce: NonEmptyString }),
+    t.type({ challenge: NonEmptyString, nonce: t.undefined }),
+  ]),
   t.partial({ is_renewal: t.boolean }),
 ]);
 
@@ -51,12 +57,13 @@ const requireWalletInstanceRequest = (req: H.HttpRequest) =>
         hardware_key_tag,
         is_renewal,
         key_attestation,
+        nonce,
       }) => ({
-        challenge: challenge,
         fiscalCode: fiscal_code,
         hardwareKeyTag: hardware_key_tag,
         isRenewal: is_renewal ?? false,
         keyAttestation: key_attestation,
+        nonce: challenge ?? nonce,
       }),
     ),
   );
@@ -89,7 +96,7 @@ export const CreateWalletInstanceHandler = H.of((req: H.HttpRequest) =>
     RTE.fromEither,
     RTE.chainW((walletInstanceRequest) =>
       pipe(
-        consumeNonce(walletInstanceRequest.challenge),
+        consumeNonce(walletInstanceRequest.nonce),
         RTE.chainW(() =>
           isLoadTestUser(walletInstanceRequest.fiscalCode)
             ? skipAttestationValidation(walletInstanceRequest)
@@ -121,7 +128,7 @@ export const CreateWalletInstanceHandler = H.of((req: H.HttpRequest) =>
               ),
             ),
             RTE.chainW((hasRevokedOldWalletInstances) =>
-              hasRevokedOldWalletInstances
+              hasRevokedOldWalletInstances && !walletInstanceRequest.isRenewal
                 ? pipe(
                     walletInstanceRequest.fiscalCode,
                     revokeAllCredentials,

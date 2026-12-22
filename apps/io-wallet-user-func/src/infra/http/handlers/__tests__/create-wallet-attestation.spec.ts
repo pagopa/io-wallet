@@ -10,6 +10,7 @@ import { flow } from "fp-ts/lib/function";
 import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
 import * as t from "io-ts";
+import { EntityNotFoundError } from "io-wallet-common/error";
 import * as jose from "jose";
 import { describe, expect, it, vi } from "vitest";
 
@@ -25,7 +26,7 @@ import { WalletInstanceRepository } from "@/wallet-instance";
 import { CreateWalletAttestationHandler } from "../create-wallet-attestation";
 import { privateEcKey, publicEcKey } from "./keys";
 
-const { assertion, challenge, hardwareKey, keyId } = iOSMockData;
+const { assertion, hardwareKey, keyId, nonce } = iOSMockData;
 
 const mockFiscalCode = "AAACCC94E17H501P" as FiscalCode;
 
@@ -123,7 +124,7 @@ describe("CreateWalletAttestationHandler", async () => {
     hardware_signature: signature.toString("base64"),
     integrity_assertion: authenticatorData.toString("base64"),
     iss: "demokey",
-    nonce: challenge, // TODO: rename challenge in nonce
+    nonce,
     sub: "https://wallet-provider.example.org/",
   })
     .setProtectedHeader({
@@ -564,6 +565,36 @@ describe("CreateWalletAttestationHandler", async () => {
           "Content-Type": "application/problem+json",
         }),
         statusCode: 500,
+      }),
+    });
+  });
+
+  it("should return a 403 HTTP response when the nonce is not found", async () => {
+    const nonceRepositoryThatFailsOnDelete: NonceRepository = {
+      delete: () => TE.left(new EntityNotFoundError("Nonce not found")),
+      insert: () => TE.left(new Error("not implemented")),
+    };
+    const handler = CreateWalletAttestationHandler({
+      attestationService: mockAttestationService,
+      federationEntityId,
+      input: req,
+      inputDecoder: H.HttpRequest,
+      keyRepository,
+      logger,
+      nonceRepository: nonceRepositoryThatFailsOnDelete,
+      signJwt: keyOperationsClient.sign,
+      walletAttestationConfig,
+      walletAttestationSigningKeyName,
+      walletInstanceRepository,
+    });
+
+    await expect(handler()).resolves.toEqual({
+      _tag: "Right",
+      right: expect.objectContaining({
+        headers: expect.objectContaining({
+          "Content-Type": "application/problem+json",
+        }),
+        statusCode: 403,
       }),
     });
   });

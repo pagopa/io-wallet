@@ -40,6 +40,8 @@ paths:
       responses:
         "204":
           description: Wallet instance successfully created
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
         "422":
@@ -114,7 +116,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WalletInstanceData"
+                $ref: "#/components/schemas/WalletInstanceDataWithStatusList"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -196,11 +198,22 @@ paths:
       description: Create and return a Wallet Instance Attestation (WIA)
       operationId: createWalletInstanceAttestation
       requestBody:
+        description: >-
+          Preferred format is application/json with an object carrying the
+          signed assertion. text/plain with the raw signed assertion is the
+          legacy format, kept for backward compatibility.
         content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttestationAssertionBody"
           text/plain:
             schema:
               $ref: "#/components/schemas/CreateWalletInstanceAttestationBody"
       responses:
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
         "200":
           description: Wallet Instance Attestation
           content:
@@ -225,11 +238,22 @@ paths:
       description: Create and return a Key Attestation
       operationId: createKeyAttestation
       requestBody:
+        description: >-
+          Preferred format is application/json with an object carrying the
+          signed assertion. text/plain with the raw signed assertion is the
+          legacy format, kept for backward compatibility.
         content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttestationAssertionBody"
           text/plain:
             schema:
               $ref: "#/components/schemas/CreateKeyAttestationBody"
       responses:
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
         "200":
           description: Key Attestation
           content:
@@ -276,6 +300,22 @@ components:
         id: string
         is_revoked: true
         revocation_reason: CERTIFICATE_REVOKED_BY_ISSUER
+    WalletInstanceDataWithStatusList:
+      allOf:
+        - $ref: "#/components/schemas/WalletInstanceData"
+        - type: object
+          properties:
+            status:
+              description: Reference to the status list entry, when available.
+              type: object
+              required: [index, status_list_id]
+              properties:
+                index:
+                  type: integer
+                  minimum: 0
+                status_list_id:
+                  type: string
+                  minLength: 1
     NonceDetailView:
       required:
         - nonce
@@ -325,15 +365,23 @@ components:
         key_attestation: string
     CreateWalletInstanceBody:
       required:
-        - challenge
         - key_attestation
         - hardware_key_tag
+      oneOf:
+        - required: [nonce]
+        - required: [challenge]
       type: object
       properties:
+        nonce:
+          minLength: 1
+          type: string
+          format: binary
         challenge:
           minLength: 1
           type: string
           format: binary
+          deprecated: true
+          description: Deprecated, use `nonce` instead. Exactly one of `nonce` or `challenge` must be provided.
         key_attestation:
           minLength: 1
           type: string
@@ -353,6 +401,15 @@ components:
           minLength: 1
           type: string
           format: binary
+    AttestationAssertionBody:
+      type: object
+      required:
+        - assertion
+      properties:
+        assertion:
+          type: string
+          minLength: 1
+          description: Signed assertion JWT
     CreateWalletInstanceAttestationBody:
       type: string
       minLength: 1
@@ -424,13 +481,19 @@ components:
           description: The fiscal code, the same one passed in input.
   responses:
     Forbidden:
-      description: The server understands the request but refuses to authorize it
+      description: The request is not valid and cannot be processed
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ProblemJson"
     BadRequest:
       description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ProblemJson"
+    UnsupportedMediaType:
+      description: Content-Type is missing or not supported
       content:
         application/json:
           schema:

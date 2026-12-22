@@ -10,6 +10,7 @@ import { flow } from "fp-ts/lib/function";
 import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
 import * as t from "io-ts";
+import { EntityNotFoundError } from "io-wallet-common/error";
 import * as jose from "jose";
 import { describe, expect, it, vi } from "vitest";
 
@@ -28,7 +29,7 @@ import { WalletInstanceRepository } from "@/wallet-instance";
 import { CreateWalletInstanceAttestationHandler } from "../create-wallet-instance-attestation";
 import { privateEcKey, publicEcKey } from "./keys";
 
-const { assertion, challenge, hardwareKey, keyId } = iOSMockData;
+const { assertion, hardwareKey, keyId, nonce } = iOSMockData;
 
 const mockFiscalCode = "AAACCC94E17H501P" as FiscalCode;
 
@@ -145,7 +146,7 @@ describe("CreateWalletInstanceAttestationHandler", async () => {
     hardware_signature: signature.toString("base64"),
     integrity_assertion: authenticatorData.toString("base64"),
     iss: keyId,
-    nonce: challenge,
+    nonce,
     platform: "ios",
     sub: "https://wallet-provider.example.org/",
     wallet_solution_id: "appio",
@@ -169,7 +170,7 @@ describe("CreateWalletInstanceAttestationHandler", async () => {
     hardware_signature: signature.toString("base64"),
     integrity_assertion: authenticatorData.toString("base64"),
     iss: keyId,
-    nonce: challenge,
+    nonce,
     platform: "android",
     sub: "https://wallet-provider.example.org/",
     wallet_solution_id: "appio",
@@ -227,6 +228,36 @@ describe("CreateWalletInstanceAttestationHandler", async () => {
           "Content-Type": "application/json",
         }),
         statusCode: 200,
+      }),
+    });
+  });
+
+  it("should return a 403 HTTP response when the nonce is not found", async () => {
+    const nonceRepositoryThatFailsOnDelete: NonceRepository = {
+      delete: () => TE.left(new EntityNotFoundError("Nonce not found")),
+      insert: () => TE.left(new Error("not implemented")),
+    };
+    const handler = CreateWalletInstanceAttestationHandler({
+      assertionValidationConfig,
+      federationEntityId,
+      input: req,
+      inputDecoder: H.HttpRequest,
+      keyRepository,
+      logger,
+      nonceRepository: nonceRepositoryThatFailsOnDelete,
+      signJwt: keyOperationsClient.sign,
+      walletAttestationConfig,
+      walletInstanceAttestationSigningKeyName: walletInstanceAttestationKeyName,
+      walletInstanceRepository,
+    });
+
+    await expect(handler()).resolves.toEqual({
+      _tag: "Right",
+      right: expect.objectContaining({
+        headers: expect.objectContaining({
+          "Content-Type": "application/problem+json",
+        }),
+        statusCode: 403,
       }),
     });
   });
@@ -746,7 +777,7 @@ describe("CreateWalletInstanceAttestationHandler", async () => {
       hardware_signature: signature.toString("base64"),
       integrity_assertion: authenticatorData.toString("base64"),
       iss: "invalid-issuer",
-      nonce: challenge,
+      nonce,
       platform: "ios",
       wallet_solution_id: "appio",
       wallet_solution_version: "3.25.0.1",
@@ -808,7 +839,7 @@ describe("CreateWalletInstanceAttestationHandler", async () => {
       hardware_signature: signature.toString("base64"),
       integrity_assertion: authenticatorData.toString("base64"),
       iss: keyId,
-      nonce: challenge,
+      nonce,
       platform: "ios",
       wallet_solution_id: "appio",
       wallet_solution_version: "3.25.0.1",
@@ -868,7 +899,7 @@ describe("CreateWalletInstanceAttestationHandler", async () => {
       hardware_signature: signature.toString("base64"),
       integrity_assertion: authenticatorData.toString("base64"),
       iss: keyId,
-      nonce: challenge,
+      nonce,
       platform: "ios",
       wallet_solution_id: "appio",
       wallet_solution_version: "3.25.0.1",

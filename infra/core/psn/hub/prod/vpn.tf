@@ -17,7 +17,6 @@ resource "azurerm_virtual_network_gateway" "vpn" {
   type          = "Vpn"
   vpn_type      = "RouteBased"
   active_active = false
-  bgp_enabled   = false
   sku           = "VpnGw2AZ"
   generation    = "Generation2"
 

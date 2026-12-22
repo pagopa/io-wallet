@@ -1,0 +1,12 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: http://localhost:7071/api/wallet/v1
+  - name: fc
+    value: LVTEST00A00A001A
+  - name: hw_key
+    value: hw-key-bd6473dc-e424-45c0-b182-a9d6430e72fb
+  - name: key_attestation
+    value: key_attestation-5f75031f-8315-48eb-9f14-12d532f2f17e
+  - name: current_instance_id
+    value: hw-key-3419da44-88c5-4b79-b3af-85bf79a3a11c

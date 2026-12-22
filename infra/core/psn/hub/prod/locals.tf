@@ -7,30 +7,30 @@ locals {
   }
 
   private_dns_zones_hub_links = [
-    azurerm_private_dns_zone.azure_api_net,
-    azurerm_private_dns_zone.management_azure_api_net,
-    azurerm_private_dns_zone.scm_azure_api_net,
-    azurerm_private_dns_zone.internal_wallet_io_pagopa_it
+    azurerm_private_dns_zone.azure_api_net.id,
+    azurerm_private_dns_zone.management_azure_api_net.id,
+    azurerm_private_dns_zone.scm_azure_api_net.id,
+    azurerm_private_dns_zone.internal_wallet_io_pagopa_it.id
   ]
 
   private_dns_zones_spoke_links = [
-    azurerm_private_dns_zone.kv,
-    azurerm_private_dns_zone.hsm,
-    azurerm_private_dns_zone.cosno,
-    azurerm_private_dns_zone.asp,
-    azurerm_private_dns_zone.blob,
-    azurerm_private_dns_zone.queue,
-    azurerm_private_dns_zone.table,
-    azurerm_private_dns_zone.containerapp_itn,
-    azurerm_private_dns_zone.acr,
-    azurerm_private_dns_zone.monitor,
-    azurerm_private_dns_zone.oms,
-    azurerm_private_dns_zone.ods,
-    azurerm_private_dns_zone.agentsvc,
-    azurerm_private_dns_zone.azure_api_net,
-    azurerm_private_dns_zone.management_azure_api_net,
-    azurerm_private_dns_zone.scm_azure_api_net,
-    azurerm_private_dns_zone.internal_wallet_io_pagopa_it
+    azurerm_private_dns_zone.kv.id,
+    azurerm_private_dns_zone.hsm.id,
+    azurerm_private_dns_zone.cosno.id,
+    azurerm_private_dns_zone.asp.id,
+    azurerm_private_dns_zone.blob.id,
+    azurerm_private_dns_zone.queue.id,
+    azurerm_private_dns_zone.table.id,
+    azurerm_private_dns_zone.containerapp_itn.id,
+    azurerm_private_dns_zone.acr.id,
+    azurerm_private_dns_zone.monitor.id,
+    azurerm_private_dns_zone.oms.id,
+    azurerm_private_dns_zone.ods.id,
+    azurerm_private_dns_zone.agentsvc.id,
+    azurerm_private_dns_zone.azure_api_net.id,
+    azurerm_private_dns_zone.management_azure_api_net.id,
+    azurerm_private_dns_zone.scm_azure_api_net.id,
+    azurerm_private_dns_zone.internal_wallet_io_pagopa_it.id
   ]
 
   spoke_vnet_name = "pagopa-Prod-ITWallet-spoke-italynorth"
