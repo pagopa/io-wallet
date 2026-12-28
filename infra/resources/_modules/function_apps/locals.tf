@@ -245,27 +245,6 @@ locals {
     )
   }
 
-  function_app_whitelist = {
-    app_settings = {
-      FUNCTIONS_WORKER_PROCESS_COUNT    = "1"
-      BatchSize                         = "1000"
-      CosmosDbEndpoint__accountEndpoint = var.cosmos_db_endpoint
-      CosmosDbDatabaseName              = var.cosmos_database_name
-      CosmosDbRequestTimeout            = "5000"
-      CosmosContainerName               = "whitelisted-fiscal-codes"
-      StorageAccountContainerName       = "whitelisted-fiscal-codes"
-      BulkChunkSize                     = "200"
-      DelayMs                           = "250"
-      QueueName                         = "whitelisted-fiscal-codes"
-      StorageAccount__accountName       = var.whitelisted_fiscal_codes_storage_account_name
-      StorageAccount__blobServiceUri    = "https://${var.whitelisted_fiscal_codes_storage_account_name}.blob.core.windows.net"
-    }
-    slot_app_settings = {
-      "AzureWebJobs.enqueueWhitelistedFiscalCodes.Disabled" = 1
-      "AzureWebJobs.insertWhitelistedFiscalCodes.Disabled"  = 1
-    }
-  }
-
   function_app_support = {
     app_settings = merge({
       NODE_ENV = "production"
