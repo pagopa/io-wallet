@@ -10,9 +10,9 @@ resource "azurerm_cosmosdb_account" "apps" {
   location            = var.environment.location
   offer_type          = "Standard"
 
-  managed_hsm_key_id            = "https://pagopa-managedhsm.managedhsm.azure.net/keys/mdb001prod"
-  default_identity_type         = local.identity_type
-  local_authentication_disabled = var.secondary_location == null # temporary workaround to keep different values for the two tenant
+  key_vault_key_id             = "https://pagopa-managedhsm.managedhsm.azure.net/keys/mdb001prod"
+  default_identity_type        = local.identity_type
+  local_authentication_enabled = var.secondary_location != null # temporary workaround to keep different values for the two tenant
 
   automatic_failover_enabled = true
 

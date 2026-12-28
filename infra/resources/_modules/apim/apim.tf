@@ -8,6 +8,7 @@ resource "azurerm_api_management_api" "wallet_web" {
   name                  = format("%s-ioweb-wallet", var.project_legacy)
   api_management_name   = var.apim.name
   resource_group_name   = var.apim.resource_group_name
+  api_type              = "http"
   subscription_required = false
 
   service_url = "https://api.internal.wallet.io.pagopa.it/api/wallet/ioweb/v1"
@@ -77,6 +78,7 @@ resource "azurerm_api_management_api" "wallet_support" {
   name                  = format("%s-wallet-support-api", var.project_legacy)
   api_management_name   = var.apim.name
   resource_group_name   = var.apim.resource_group_name
+  api_type              = "http"
   subscription_required = true
 
   service_url = "https://api.internal.wallet.io.pagopa.it/api/wallet/support/v1"

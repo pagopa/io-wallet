@@ -15,6 +15,10 @@ terraform {
       source  = "azure/azapi"
       version = "~> 2.0"
     }
+
+    dx = {
+      source = "pagopa-dx/azure"
+    }
   }
 
   backend "azurerm" {
