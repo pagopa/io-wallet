@@ -25,21 +25,20 @@ resource "azurerm_api_management_api" "wallet_web" {
   }
 }
 
-resource "azurerm_api_management_product_api" "wallet_web" {
-  for_each = toset([var.product_id])
-
-  api_name            = azurerm_api_management_api.wallet_web.name
-  product_id          = each.value
-  api_management_name = var.apim.name
-  resource_group_name = var.apim.resource_group_name
-}
-
 resource "azurerm_api_management_api_policy" "wallet_web" {
   api_name            = azurerm_api_management_api.wallet_web.name
   api_management_name = var.apim.name
   resource_group_name = var.apim.resource_group_name
+  xml_content         = file("${path.module}/api/ioweb/base_policy.xml")
+}
 
-  xml_content = file("${path.module}/api/ioweb/base_policy.xml")
+resource "azurerm_api_management_product_api" "wallet_web" {
+  for_each = toset([var.product_id])
+
+  product_id          = each.value
+  api_name            = azurerm_api_management_api.wallet_web.name
+  api_management_name = var.apim.name
+  resource_group_name = var.apim.resource_group_name
 }
 
 resource "azurerm_api_management_api_tag" "wallet_web" {
@@ -99,8 +98,8 @@ resource "azurerm_api_management_api" "wallet_support" {
 resource "azurerm_api_management_product_api" "wallet_support" {
   for_each = toset([azurerm_api_management_product.wallet_support.product_id])
 
-  api_name            = azurerm_api_management_api.wallet_support.name
   product_id          = each.value
+  api_name            = azurerm_api_management_api.wallet_support.name
   api_management_name = var.apim.name
   resource_group_name = var.apim.resource_group_name
 }

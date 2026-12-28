@@ -15,23 +15,6 @@ module "admins_roles" {
   principal_id    = each.value
   subscription_id = data.azurerm_subscription.current.subscription_id
 
-  cosmos = [
-    {
-      account_name        = module.cosmos.apps.name
-      resource_group_name = module.cosmos.apps.resource_group_name
-      database            = module.cosmos.apps.database_name
-      description         = "Allow admins to manage Cosmos DB"
-      role                = "writer"
-    },
-    {
-      account_name        = module.cosmos.apps.name
-      resource_group_name = module.cosmos.apps.resource_group_name
-      database            = module.cosmos.apps.database_name_uat
-      description         = "Allow admins to manage Cosmos DB"
-      role                = "writer"
-    }
-  ]
-
   key_vault = [
     {
       name                = module.key_vaults.key_vault_wallet.name
