@@ -1,6 +1,6 @@
 module "key_vault_certificate_cdn" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = var.cdn_principal_id
   subscription_id = var.subscription_id
@@ -21,7 +21,7 @@ module "key_vault_certificate_cdn" {
 
 module "key_vault_certificate_infra_ci" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = var.cicd_principal_ids.infra.ci
   subscription_id = var.subscription_id
@@ -41,7 +41,7 @@ module "key_vault_certificate_infra_ci" {
 
 module "key_vault_certificate_infra_cd" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = var.cicd_principal_ids.infra.cd
   subscription_id = var.subscription_id
@@ -61,7 +61,7 @@ module "key_vault_certificate_infra_cd" {
 
 module "key_vault_infra" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = var.appgw_identity_principal_id
   subscription_id = var.subscription_id
