@@ -1,7 +1,8 @@
 dist
 .eslintcache
 local.settings.json
-.env
+.env*
+Thumbs.db
 .DS_Store
 coverage
 bin

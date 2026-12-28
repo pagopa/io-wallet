@@ -16,6 +16,7 @@ import {
 } from "@/attestation-service";
 import { revokeAllCredentials } from "@/credential";
 import { enqueue } from "@/infra/azure/storage/queue";
+import { consumeNonce } from "@/nonce";
 import { allocateStatusListBinding, StatusListAllocator } from "@/status-list";
 import { sendTelemetryExceptionWithBody } from "@/telemetry";
 import { isLoadTestUser } from "@/user";
@@ -24,7 +25,7 @@ import {
   insertWalletInstance,
   revokeUserValidWalletInstancesExceptOne,
 } from "@/wallet-instance";
-import { consumeNonce, WalletInstanceRequest } from "@/wallet-instance-request";
+import { WalletInstanceRequest } from "@/wallet-instance-request";
 
 const WalletInstanceRequestPayload = t.intersection([
   t.type({

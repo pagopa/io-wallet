@@ -9,7 +9,7 @@ module "func_app_user" {
   for_each = local.user_function_apps
 
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = each.value.principal_id
   subscription_id = var.subscription_id
@@ -77,7 +77,7 @@ module "func_app_user_slot" {
   for_each = local.user_function_apps
 
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = each.value.staging_principal_id
   subscription_id = var.subscription_id
@@ -173,7 +173,7 @@ resource "azurerm_role_assignment" "func_app_user_slot_key_vault_crypto_user" {
 
 module "func_app_support" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = var.function_app.support_func.principal_id
   subscription_id = var.subscription_id
@@ -205,7 +205,7 @@ module "func_app_support_slot" {
   count = var.function_app.support_func.staging_principal_id != null ? 1 : 0
 
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = var.function_app.support_func.staging_principal_id
   subscription_id = var.subscription_id
@@ -237,7 +237,7 @@ module "func_app_support_slot" {
 
 module "func_app_user_uat" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = var.function_app.user_func_uat.principal_id
   subscription_id = var.subscription_id
@@ -305,7 +305,7 @@ module "func_app_user_uat_slot" {
   count = var.function_app.user_func_uat.staging_principal_id != null ? 1 : 0
 
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 1.3"
+  version = "~> 5.0"
 
   principal_id    = var.function_app.user_func_uat.staging_principal_id
   subscription_id = var.subscription_id

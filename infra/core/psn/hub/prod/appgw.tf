@@ -33,8 +33,8 @@ resource "azurerm_application_gateway" "hub" {
   location            = azurerm_resource_group.network.location
   resource_group_name = azurerm_resource_group.network.name
 
-  zones        = ["1", "2", "3"]
-  enable_http2 = true
+  zones         = ["1", "2", "3"]
+  http2_enabled = true
 
   identity {
     type         = "UserAssigned"

@@ -15,7 +15,7 @@ import { WalletAttestationToJwtModel } from "@/encoders/wallet-attestation";
 import { WalletAttestationData } from "@/encoders/wallet-attestation";
 import { signJwt, SignJwtEnvironment } from "@/infra/crypto/signer";
 import { getKey, KeyRepository } from "@/keys";
-import { NonceEnvironment } from "@/nonce";
+import { consumeNonce, NonceEnvironment } from "@/nonce";
 import { sendTelemetryExceptionWithBody } from "@/telemetry";
 import { isLoadTestUser } from "@/user";
 import { verifyJwtWithInternalKey } from "@/verifier";
@@ -24,7 +24,6 @@ import {
   getValidWalletInstanceByUserId,
   WalletInstanceEnvironment,
 } from "@/wallet-instance";
-import { consumeNonce } from "@/wallet-instance-request";
 import { getLoAUri, LoA } from "@/wallet-provider";
 
 const WalletAttestations = t.type({

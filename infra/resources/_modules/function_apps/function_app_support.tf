@@ -1,7 +1,7 @@
 
 module "function_app_support" {
   source  = "pagopa-dx/azure-function-app/azurerm"
-  version = "~> 4.0"
+  version = "~> 8.0"
 
   environment = merge(var.environment, {
     app_name  = var.environment.domain == null ? "support" : "supp"
@@ -38,7 +38,7 @@ module "function_app_support" {
 
 module "function_app_support_autoscaler" {
   source  = "pagopa-dx/azure-app-service-plan-autoscaler/azurerm"
-  version = "~> 2.0"
+  version = "~> 5.0"
 
   resource_group_name = var.resource_group_name
 

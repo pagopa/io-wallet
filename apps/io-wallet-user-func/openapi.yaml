@@ -66,6 +66,8 @@ paths:
       responses:
         "204":
           description: Wallet instance successfully created
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
         "422":
@@ -95,7 +97,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/WalletAttestationsView"
         "403":
-          description: The wallet instance was revoked
           $ref: "#/components/responses/Forbidden"
         "404":
           description: The wallet instance was not found
@@ -346,7 +347,7 @@ components:
 
   responses:
     Forbidden:
-      description: The server understands the request but refuses to authorize it
+      description: The request is not valid and cannot be processed
       content:
         application/json:
           schema:

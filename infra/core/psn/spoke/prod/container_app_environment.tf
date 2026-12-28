@@ -60,7 +60,7 @@ resource "azurerm_container_app_job" "github_runner" {
     replica_completion_count = 1
 
     scale {
-      max_executions              = 30
+      max_executions              = 5
       min_executions              = 0
       polling_interval_in_seconds = 30
 
@@ -68,13 +68,12 @@ resource "azurerm_container_app_job" "github_runner" {
         name             = "github-runner-rule"
         custom_rule_type = "github-runner"
 
-        # https://keda.sh/docs/2.17/scalers/github-runner/
+        # https://keda.sh/docs/2.21/scalers/github-runner/
         metadata = {
           owner                     = local.repository.owner
           runnerScope               = "repo"
           repos                     = local.repository.name
           targetWorkflowQueueLength = "1"
-          github-runner             = "https://api.github.com"
           enableEtags               = "true"
           labels                    = "psn"
         }
@@ -97,7 +96,7 @@ resource "azurerm_container_app_job" "github_runner" {
   template {
     container {
       cpu    = 2
-      image  = "ghcr.io/pagopa/github-self-hosted-runner-azure:beta-tls-debugging"
+      image  = "ghcr.io/pagopa/github-self-hosted-runner-azure:latest"
       memory = "4Gi"
       name   = "github-runner"
 

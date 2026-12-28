@@ -7,30 +7,30 @@ locals {
   }
 
   private_dns_zones_hub_links = [
-    azurerm_private_dns_zone.azure_api_net.name,
-    azurerm_private_dns_zone.management_azure_api_net.name,
-    azurerm_private_dns_zone.scm_azure_api_net.name,
-    azurerm_private_dns_zone.internal_wallet_io_pagopa_it.name
+    azurerm_private_dns_zone.azure_api_net.id,
+    azurerm_private_dns_zone.management_azure_api_net.id,
+    azurerm_private_dns_zone.scm_azure_api_net.id,
+    azurerm_private_dns_zone.internal_wallet_io_pagopa_it.id
   ]
 
   private_dns_zones_spoke_links = [
-    azurerm_private_dns_zone.kv.name,
-    azurerm_private_dns_zone.hsm.name,
-    azurerm_private_dns_zone.cosno.name,
-    azurerm_private_dns_zone.asp.name,
-    azurerm_private_dns_zone.blob.name,
-    azurerm_private_dns_zone.queue.name,
-    azurerm_private_dns_zone.table.name,
-    azurerm_private_dns_zone.containerapp_itn.name,
-    azurerm_private_dns_zone.acr.name,
-    azurerm_private_dns_zone.monitor.name,
-    azurerm_private_dns_zone.oms.name,
-    azurerm_private_dns_zone.ods.name,
-    azurerm_private_dns_zone.agentsvc.name,
-    azurerm_private_dns_zone.azure_api_net.name,
-    azurerm_private_dns_zone.management_azure_api_net.name,
-    azurerm_private_dns_zone.scm_azure_api_net.name,
-    azurerm_private_dns_zone.internal_wallet_io_pagopa_it.name
+    azurerm_private_dns_zone.kv.id,
+    azurerm_private_dns_zone.hsm.id,
+    azurerm_private_dns_zone.cosno.id,
+    azurerm_private_dns_zone.asp.id,
+    azurerm_private_dns_zone.blob.id,
+    azurerm_private_dns_zone.queue.id,
+    azurerm_private_dns_zone.table.id,
+    azurerm_private_dns_zone.containerapp_itn.id,
+    azurerm_private_dns_zone.acr.id,
+    azurerm_private_dns_zone.monitor.id,
+    azurerm_private_dns_zone.oms.id,
+    azurerm_private_dns_zone.ods.id,
+    azurerm_private_dns_zone.agentsvc.id,
+    azurerm_private_dns_zone.azure_api_net.id,
+    azurerm_private_dns_zone.management_azure_api_net.id,
+    azurerm_private_dns_zone.scm_azure_api_net.id,
+    azurerm_private_dns_zone.internal_wallet_io_pagopa_it.id
   ]
 
   spoke_vnet_name = "pagopa-Prod-ITWallet-spoke-italynorth"

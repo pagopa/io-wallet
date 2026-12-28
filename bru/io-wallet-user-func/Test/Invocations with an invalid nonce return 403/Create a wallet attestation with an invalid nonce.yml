@@ -1,0 +1,129 @@
+info:
+  name: Create a wallet attestation with an invalid nonce
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/wallet-attestations"
+  headers:
+    - name: X-Functions-Key
+      value: "{{apiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "assertion": "{{invalid_nonce_wallet_attestation_jwt}}",
+        "fiscal_code": "{{fc}}"
+      }
+  auth:
+    type: apikey
+    key: X-Functions-Key
+    value: "{{apiKey}}"
+    placement: header
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const jsonwebtoken = require("jsonwebtoken");
+
+        // Chiave pubblica della Wallet Instance, inserita nel claim cnf.jwk.
+        const publicEcKey = {
+          kty: "EC",
+          crv: "P-256",
+          kid: "ec#1",
+          x: "CakCjesDBwXeReRwLRzmhg6UwOKfM0NZpHYHjC0iucU",
+          y: "a5cs0ywZzV6MGeBR8eIHyrs8KoAqv0DuW6qqSkZFCMM",
+        };
+
+        // Chiave privata di test in formato PEM, usata per firmare il JWT.
+        const privateKeyPem = `-----BEGIN PRIVATE KEY-----
+        MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgvOTIOnH/rDol5cya
+        WL25DX4iGu/WU/l+AoTLmGIV/tihRANCAAQJqQKN6wMHBd5F5HAtHOaGDpTA4p8z
+        Q1mkdgeMLSK5xWuXLNMsGc1ejBngUfHiB8q7PCqAKr9A7luqqkpGRQjD
+        -----END PRIVATE KEY-----`;
+
+        // Nonce non valido: generato localmente con lo stesso formato usato dal
+        // server (randomBytes(32).toString("hex")), ma mai emesso da GET /nonce,
+        // quindi consumeNonce deve rifiutarlo con InvalidNonceError -> 403.
+        const nonce = (bru.interpolate("{{$guid}}") + bru.interpolate("{{$guid}}")).replace(/-/g, "");
+
+        // Identificativo della chiave hardware: valore locale, non influenza esito.
+        const hardwareKeyTag = `hw-key-${bru.interpolate("{{$guid}}")}`;
+
+        // Claim della richiesta di Wallet Attestation (tip wp-war+jwt).
+        // Le stringhe "foo" sono segnaposto per le prove hardware e di integrità.
+        const payload = {
+          aud: "aud",
+          cnf: {
+            jwk: publicEcKey,
+          },
+          hardware_key_tag: hardwareKeyTag,
+          hardware_signature: "foo",
+          integrity_assertion: "foo",
+          iss: hardwareKeyTag,
+          nonce,
+        };
+
+        // Firma il JWT con ES256 e aggiunge i claim iat ed exp.
+        const jwt = jsonwebtoken.sign(payload, privateKeyPem, {
+          algorithm: "ES256",
+          expiresIn: "2h",
+          header: {
+            kid: publicEcKey.kid,
+            typ: "wp-war+jwt",
+          },
+        });
+
+        // Rende il JWT disponibile nel body della richiesta Bruno.
+        bru.setVar("invalid_nonce_wallet_attestation_jwt", jwt);
+    - type: tests
+      code: |-
+        test("returns 403 when the nonce is invalid", function () {
+          expect(res.getStatus()).to.equal(403);
+        });
+
+        test("returns a problem JSON body", function () {
+          const body = res.getBody();
+          expect(body).to.have.property("detail").that.is.a("string").that.is.not.empty;
+          expect(body.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 403 Response
+    description: The provided nonce is not valid
+    request:
+      url: "{{baseUrl}}/wallet-attestations"
+      method: POST
+      headers:
+        - name: X-Functions-Key
+          value: "{{apiKey}}"
+      body:
+        type: json
+        data: |-
+          {
+            "assertion": "<validly signed JWT carrying an invalid nonce>",
+            "fiscal_code": "LVTEST00A00A001A"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "detail": "The provided nonce is not valid",
+            "status": 403,
+            "title": "Forbidden"
+          }
