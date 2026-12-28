@@ -1,5 +1,13 @@
 # io-wallet-user-func
 
+## 5.5.1
+
+### Patch Changes
+
+- b3fad58: Return 403 Forbidden instead of 500 when the nonce is invalid, expired or already used
+- Updated dependencies [b3fad58]
+  - io-wallet-common@1.8.1
+
 ## 5.5.0
 
 ### Minor Changes
