@@ -1,6 +1,6 @@
 module "function_app_user_uat" {
   source  = "pagopa-dx/azure-function-app/azurerm"
-  version = "~> 4.0"
+  version = "~> 8.0"
 
   environment = merge(var.environment, {
     app_name  = "user"
@@ -43,7 +43,7 @@ module "function_app_user_uat" {
 
 module "function_app_user_uat_autoscaler" {
   source  = "pagopa-dx/azure-app-service-plan-autoscaler/azurerm"
-  version = "~> 2.0"
+  version = "~> 5.0"
 
   resource_group_name = var.resource_group_name
 

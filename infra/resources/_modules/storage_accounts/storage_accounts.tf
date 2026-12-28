@@ -36,7 +36,7 @@ resource "azurerm_storage_account" "common" {
   account_tier             = "Standard"
   account_replication_type = "ZRS"
 
-  public_network_access_enabled   = false
+  public_network_access           = "Disabled"
   allow_nested_items_to_be_public = false
   shared_access_key_enabled       = var.user_assigned_managed_identity_id == null
   default_to_oauth_authentication = var.user_assigned_managed_identity_id != null
@@ -51,7 +51,7 @@ resource "azurerm_storage_account" "common" {
     for_each = var.customer_managed_key_url == null || var.user_assigned_managed_identity_id == null ? [] : [1]
 
     content {
-      managed_hsm_key_id        = var.customer_managed_key_url
+      key_vault_key_id          = var.customer_managed_key_url
       user_assigned_identity_id = var.user_assigned_managed_identity_id
     }
   }
@@ -73,7 +73,7 @@ resource "azurerm_storage_account" "common_uat" {
   account_tier             = "Standard"
   account_replication_type = "LRS"
 
-  public_network_access_enabled   = false
+  public_network_access           = "Disabled"
   allow_nested_items_to_be_public = false
   shared_access_key_enabled       = var.user_assigned_managed_identity_id == null
   default_to_oauth_authentication = var.user_assigned_managed_identity_id != null
@@ -82,7 +82,7 @@ resource "azurerm_storage_account" "common_uat" {
     for_each = var.customer_managed_key_url == null || var.user_assigned_managed_identity_id == null ? [] : [1]
 
     content {
-      managed_hsm_key_id        = var.customer_managed_key_url
+      key_vault_key_id          = var.customer_managed_key_url
       user_assigned_identity_id = var.user_assigned_managed_identity_id
     }
   }
@@ -104,7 +104,7 @@ resource "azurerm_storage_account" "trust_uat" {
   account_tier             = "Standard"
   account_replication_type = "ZRS"
 
-  public_network_access_enabled   = true
+  public_network_access           = "Enabled"
   allow_nested_items_to_be_public = true
   shared_access_key_enabled       = var.user_assigned_managed_identity_id == null
   default_to_oauth_authentication = var.user_assigned_managed_identity_id != null
@@ -115,7 +115,7 @@ resource "azurerm_storage_account" "trust_uat" {
     for_each = var.customer_managed_key_url == null || var.user_assigned_managed_identity_id == null ? [] : [1]
 
     content {
-      managed_hsm_key_id        = var.customer_managed_key_url
+      key_vault_key_id          = var.customer_managed_key_url
       user_assigned_identity_id = var.user_assigned_managed_identity_id
     }
   }

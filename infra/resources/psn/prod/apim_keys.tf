@@ -3,7 +3,7 @@ resource "azurerm_role_assignment" "apim_key_vault_crypto_user" {
 
   scope                = each.value.key_vault_wallet.id
   role_definition_name = "Key Vault Crypto User"
-  principal_id         = module.apim.principal_id
+  principal_id         = azurerm_api_management.apim.identity[0].principal_id
   description          = "Allow APIM to sign with keys in application Key Vault ${each.key}"
 }
 
@@ -12,8 +12,8 @@ resource "azurerm_api_management_backend" "key_vault_app" {
 
   name                = "wallet-key-vault-${each.key}"
   description         = "Application Key Vault ${each.key} backend"
-  api_management_name = module.apim.name
-  resource_group_name = module.apim.resource_group_name
+  api_management_name = azurerm_api_management.apim.name
+  resource_group_name = azurerm_api_management.apim.resource_group_name
   protocol            = "http"
   url                 = "https://${each.value.key_vault_wallet.name}.vault.azure.net"
 
@@ -47,7 +47,7 @@ resource "azurerm_api_management_backend" "key_vault_app" {
 resource "azapi_resource" "apim_key_vault_pool" {
   type      = "Microsoft.ApiManagement/service/backends@2024-05-01"
   name      = "wallet-key-vault-pool"
-  parent_id = module.apim.id
+  parent_id = azurerm_api_management.apim.id
 
   body = {
     properties = {
@@ -66,16 +66,16 @@ resource "azapi_resource" "apim_key_vault_pool" {
 
 resource "azurerm_api_management_api_version_set" "user_keys" {
   name                = "wallet-user-keys-apis"
-  api_management_name = module.apim.name
-  resource_group_name = module.apim.resource_group_name
+  api_management_name = azurerm_api_management.apim.name
+  resource_group_name = azurerm_api_management.apim.resource_group_name
   display_name        = "Wallet User - Keys"
   versioning_scheme   = "Segment"
 }
 
 resource "azurerm_api_management_api" "user_keys_v1" {
   name                  = "user-keys-api-v1"
-  api_management_name   = module.apim.name
-  resource_group_name   = module.apim.resource_group_name
+  api_management_name   = azurerm_api_management.apim.name
+  resource_group_name   = azurerm_api_management.apim.resource_group_name
   subscription_required = false
 
   version_set_id = azurerm_api_management_api_version_set.user_keys.id
@@ -96,8 +96,8 @@ resource "azurerm_api_management_api" "user_keys_v1" {
 resource "azurerm_api_management_api_operation_policy" "user_keys_sign_digest" {
   api_name            = azurerm_api_management_api.user_keys_v1.name
   operation_id        = "sign-digest"
-  api_management_name = module.apim.name
-  resource_group_name = module.apim.resource_group_name
+  api_management_name = azurerm_api_management.apim.name
+  resource_group_name = azurerm_api_management.apim.resource_group_name
 
   xml_content = file("${path.module}/apim/policies/sign_digest_policy.xml")
 
@@ -108,16 +108,16 @@ resource "azurerm_api_management_api_operation_policy" "user_keys_sign_digest" {
 
 resource "azurerm_api_management_api_version_set" "user_keys_uat" {
   name                = "wallet-user-keys-uat-apis"
-  api_management_name = module.apim.name
-  resource_group_name = module.apim.resource_group_name
+  api_management_name = azurerm_api_management.apim.name
+  resource_group_name = azurerm_api_management.apim.resource_group_name
   display_name        = "Wallet User UAT - Keys"
   versioning_scheme   = "Segment"
 }
 
 resource "azurerm_api_management_api" "user_keys_uat_v1" {
   name                  = "user-keys-uat-api-v1"
-  api_management_name   = module.apim.name
-  resource_group_name   = module.apim.resource_group_name
+  api_management_name   = azurerm_api_management.apim.name
+  resource_group_name   = azurerm_api_management.apim.resource_group_name
   subscription_required = false
 
   version_set_id = azurerm_api_management_api_version_set.user_keys_uat.id
@@ -138,8 +138,8 @@ resource "azurerm_api_management_api" "user_keys_uat_v1" {
 resource "azurerm_api_management_api_operation_policy" "user_keys_uat_sign_digest" {
   api_name            = azurerm_api_management_api.user_keys_uat_v1.name
   operation_id        = "sign-digest"
-  api_management_name = module.apim.name
-  resource_group_name = module.apim.resource_group_name
+  api_management_name = azurerm_api_management.apim.name
+  resource_group_name = azurerm_api_management.apim.resource_group_name
 
   xml_content = file("${path.module}/apim/policies/sign_digest_policy.xml")
 

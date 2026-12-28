@@ -1,4 +1,34 @@
 moved {
+  from = module.apim.azurerm_api_management.this
+  to   = azurerm_api_management.apim
+}
+
+moved {
+  from = module.apim.azurerm_network_security_group.nsg_apim
+  to   = azurerm_network_security_group.apim
+}
+
+moved {
+  from = module.apim.azurerm_subnet_network_security_group_association.snet_nsg
+  to   = azurerm_subnet_network_security_group_association.apim
+}
+
+moved {
+  from = module.apim.azurerm_api_management_logger.this[0]
+  to   = azurerm_api_management_logger.apim
+}
+
+moved {
+  from = module.apim.azurerm_api_management_diagnostic.applicationinsights[0]
+  to   = azurerm_api_management_diagnostic.apim
+}
+
+moved {
+  from = module.apim.azurerm_monitor_autoscale_setting.this[0]
+  to   = azurerm_monitor_autoscale_setting.apim
+}
+
+moved {
   from = module.function_apps.module.function_app_user_autoscaler_02.azurerm_monitor_autoscale_setting.this
   to   = module.function_apps.module.function_app_user_autoscaler_02["01"].azurerm_monitor_autoscale_setting.this
 }
