@@ -1,5 +1,11 @@
 # io-wallet-common
 
+## 1.8.1
+
+### Patch Changes
+
+- b3fad58: Return 403 Forbidden instead of 500 when the nonce is invalid, expired or already used
+
 ## 1.8.0
 
 ### Minor Changes
