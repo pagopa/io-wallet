@@ -29,22 +29,6 @@ locals {
       default_ttl = null
     },
     {
-      name               = "whitelisted-fiscal-codes-test"
-      partition_key_path = "/id"
-      autoscale_settings = {
-        max_throughput = var.throughput.whitelisted_fiscal_codes
-      }
-      default_ttl = null
-    },
-    {
-      name               = "certificates"
-      partition_key_path = "/id"
-      autoscale_settings = {
-        max_throughput = var.throughput.certificates
-      }
-      default_ttl = null
-    },
-    {
       name               = "keys"
       partition_key_path = "/id"
       autoscale_settings = {
@@ -118,22 +102,6 @@ locals {
         max_throughput = var.throughput.uat.nonces
       }
       default_ttl = 300
-    },
-    {
-      name               = "certificates"
-      partition_key_path = "/id"
-      autoscale_settings = {
-        max_throughput = var.throughput.uat.certificates
-      }
-      default_ttl = null
-    },
-    {
-      name               = "certificates-v-1.3"
-      partition_key_path = "/id"
-      autoscale_settings = {
-        max_throughput = var.throughput.uat.certificates
-      }
-      default_ttl = null
     },
     {
       name               = "keys"
