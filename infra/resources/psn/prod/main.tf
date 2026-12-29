@@ -118,15 +118,6 @@ module "cosmos" {
     status_list_catalogs     = 1000
     status_list_pages        = 1000
     status_list_routing      = 1000
-    uat = {
-      wallet_instances         = 4000
-      nonces                   = 2000
-      keys                     = 2000
-      whitelisted_fiscal_codes = 2000
-      status_list_catalogs     = 2000
-      status_list_pages        = 2000
-      status_list_routing      = 2000
-    }
   }
 
   tags = local.tags
