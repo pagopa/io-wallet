@@ -179,8 +179,9 @@ module "function_apps" {
   }
 
   cosmos_db_endpoint                          = module.cosmos.apps.endpoint
+  cosmos_db_endpoint_uat                      = module.cosmos.uat.endpoint
   cosmos_database_name                        = module.cosmos.apps.database_name
-  cosmos_database_name_uat                    = module.cosmos.apps.database_name_uat
+  cosmos_database_name_uat                    = module.cosmos.uat.database_name
   storage_account_cdn_name                    = azurerm_storage_account.cdn.name
   storage_account_cdn_name_uat                = azurerm_storage_account.cdn_uat.name
   status_list_storage_account_name_uat        = azurerm_storage_account.cdn_uat.name

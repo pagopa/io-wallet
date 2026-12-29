@@ -13,6 +13,7 @@ output "uat" {
   value = {
     name                = azurerm_cosmosdb_account.uat.name
     resource_group_name = azurerm_cosmosdb_account.uat.resource_group_name
+    endpoint            = azurerm_cosmosdb_account.uat.endpoint
     database_name       = azurerm_cosmosdb_sql_database.uat.name
   }
 }
