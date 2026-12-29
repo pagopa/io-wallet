@@ -133,6 +133,15 @@ variable "cosmos_db_uat" {
   })
 }
 
+variable "cosmos_db_uat_next" {
+  type = object({
+    name                = string
+    resource_group_name = string
+    database_name       = string
+  })
+  description = "Dedicated UAT Cosmos DB target provisioned before cutover."
+}
+
 variable "appgw_identity_principal_id" {
   type        = string
   description = "Application Gateway resource ID"

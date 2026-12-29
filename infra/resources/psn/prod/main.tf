@@ -118,6 +118,9 @@ module "cosmos" {
     status_list_catalogs     = 1000
     status_list_pages        = 1000
     status_list_routing      = 1000
+    uat = {
+      wallet_instances = 2000
+    }
   }
 
   tags = local.tags
@@ -266,6 +269,8 @@ module "iam" {
     resource_group_name = module.cosmos.apps.resource_group_name
     database_name       = module.cosmos.apps.database_name_uat
   }
+
+  cosmos_db_uat_next = module.cosmos.uat
 
   function_app = {
     user_func = {
