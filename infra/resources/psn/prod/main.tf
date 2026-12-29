@@ -175,9 +175,10 @@ module "function_apps" {
     name                = data.azurerm_virtual_network.spoke.name
   }
 
-  cosmos_db_endpoint                          = module.cosmos.apps.endpoint
-  cosmos_database_name                        = module.cosmos.apps.database_name
-  cosmos_database_name_uat                    = module.cosmos.apps.database_name_uat
+  cosmos_db_endpoint                          = module.cosmos.prod.endpoint
+  cosmos_db_endpoint_uat                      = module.cosmos.uat.endpoint
+  cosmos_database_name                        = module.cosmos.prod.database_name
+  cosmos_database_name_uat                    = module.cosmos.uat.database_name
   storage_account_cdn_name                    = azurerm_storage_account.cdn.name
   storage_account_cdn_name_uat                = azurerm_storage_account.cdn_uat.name
   status_list_storage_account_name_uat        = azurerm_storage_account.cdn_uat.name
@@ -256,16 +257,12 @@ module "iam" {
   }
 
   cosmos_db = {
-    name                = module.cosmos.apps.name
-    resource_group_name = module.cosmos.apps.resource_group_name
-    database_name       = module.cosmos.apps.database_name
+    name                = module.cosmos.prod.name
+    resource_group_name = module.cosmos.prod.resource_group_name
+    database_name       = module.cosmos.prod.database_name
   }
 
-  cosmos_db_uat = {
-    name                = module.cosmos.apps.name
-    resource_group_name = module.cosmos.apps.resource_group_name
-    database_name       = module.cosmos.apps.database_name_uat
-  }
+  cosmos_db_uat = module.cosmos.uat
 
   function_app = {
     user_func = {

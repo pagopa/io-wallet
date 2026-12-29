@@ -207,7 +207,7 @@ locals {
       WalletAttestationSigningKeyName                       = "leaf-key-v1-pre"
       WalletInstanceAttestationSigningKeyName               = "leaf-key-pre"
       KeyAttestationSigningKeyName                          = "leaf-key-pre"
-      CosmosDbEndpoint__accountEndpoint                     = var.cosmos_db_endpoint
+      CosmosDbEndpoint__accountEndpoint                     = var.cosmos_db_endpoint_uat
       CosmosDbDatabaseName                                  = var.cosmos_database_name_uat
       CosmosDbRequestTimeout                                = "5000"
       PidIssuerApiRequestTimeout                            = "1000"
