@@ -56,6 +56,11 @@ variable "cosmos_db_endpoint" {
   description = "Cosmos DB endpoint to use as application environment variable"
 }
 
+variable "cosmos_db_endpoint_uat" {
+  type        = string
+  description = "Cosmos DB account endpoint for the UAT Function App and its staging slot"
+}
+
 variable "private_dns_zone_resource_group_name" {
   type        = string
   description = "Resource group name of the private DNS zone to use for private endpoints"

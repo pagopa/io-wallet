@@ -20,14 +20,7 @@ module "admins_roles" {
       account_name        = var.cosmos_db_uat.name
       resource_group_name = var.cosmos_db_uat.resource_group_name
       database            = var.cosmos_db_uat.database_name
-      description         = "Allow admins to manage Cosmos DB"
-      role                = "writer"
-    },
-    {
-      account_name        = var.cosmos_db_uat_next.name
-      resource_group_name = var.cosmos_db_uat_next.resource_group_name
-      database            = var.cosmos_db_uat_next.database_name
-      description         = "Allow admins to manage data in the dedicated UAT Cosmos DB"
+      description         = "Allow admins to manage UAT Cosmos DB"
       role                = "writer"
     }
   ]

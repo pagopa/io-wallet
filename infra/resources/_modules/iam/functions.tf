@@ -247,14 +247,7 @@ module "func_app_user_uat" {
       account_name        = var.cosmos_db_uat.name
       resource_group_name = var.cosmos_db_uat.resource_group_name
       database            = var.cosmos_db_uat.database_name
-      description         = "Allow Function App user to write data to Cosmos DB"
-      role                = "writer"
-    },
-    {
-      account_name        = var.cosmos_db_uat_next.name
-      resource_group_name = var.cosmos_db_uat_next.resource_group_name
-      database            = var.cosmos_db_uat_next.database_name
-      description         = "Allow UAT Function App user to write data to the dedicated Cosmos DB"
+      description         = "Allow UAT Function App user to write data to UAT Cosmos DB"
       role                = "writer"
     }
   ]
@@ -322,14 +315,7 @@ module "func_app_user_uat_slot" {
       account_name        = var.cosmos_db_uat.name
       resource_group_name = var.cosmos_db_uat.resource_group_name
       database            = var.cosmos_db_uat.database_name
-      description         = "Allow Function App user slot to write data to Cosmos DB"
-      role                = "writer"
-    },
-    {
-      account_name        = var.cosmos_db_uat_next.name
-      resource_group_name = var.cosmos_db_uat_next.resource_group_name
-      database            = var.cosmos_db_uat_next.database_name
-      description         = "Allow the UAT Function App slot to write data to the dedicated Cosmos DB"
+      description         = "Allow the UAT Function App slot to write data to UAT Cosmos DB"
       role                = "writer"
     }
   ]
