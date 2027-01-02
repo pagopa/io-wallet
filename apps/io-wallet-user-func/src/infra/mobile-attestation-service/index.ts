@@ -31,6 +31,7 @@ import {
   validateAndroidAttestation,
 } from "./android";
 import { ExternalServiceError } from "./android/assertion";
+import { EOS_ALLOWLIST_SNAPSHOT } from "./android/eos-allowlist";
 import { GRAPHENEOS_ALLOWLIST_SNAPSHOT } from "./android/grapheneos-allowlist";
 import { IODEOS_ALLOWLIST_SNAPSHOT } from "./android/iodeos-allowlist";
 import { toClientData, toThumbprint } from "./client-data";
@@ -78,7 +79,7 @@ export class MobileAttestationService implements AttestationService {
   /**
    * @param cnf - The attestation service configuration
    * @param trustedSelfSignedBootKeys - Getter of the allowed verified boot keys of the self-signed OS
-   *   (GrapheneOS and iodéOS)
+   *   (GrapheneOS, iodéOS and /e/OS)
    */
   constructor(
     cnf: AttestationServiceConfiguration,
@@ -86,6 +87,7 @@ export class MobileAttestationService implements AttestationService {
       new Set([
         ...GRAPHENEOS_ALLOWLIST_SNAPSHOT.verifiedBootKeys,
         ...IODEOS_ALLOWLIST_SNAPSHOT.verifiedBootKeys,
+        ...EOS_ALLOWLIST_SNAPSHOT.verifiedBootKeys,
       ]),
   ) {
     this.#configuration = cnf;
@@ -310,7 +312,7 @@ export interface AndroidAttestationValidationConfig {
   androidSigningCertificateDigests: string[];
   googlePublicKeys: string[];
   httpRequestTimeout: number;
-  /** Getter of the allowed verified boot keys of the self-signed OS (GrapheneOS and iodéOS). */
+  /** Getter of the allowed verified boot keys of the self-signed OS (GrapheneOS, iodéOS and /e/OS). */
   trustedSelfSignedBootKeys: () => ReadonlySet<string>;
 }
 
@@ -321,6 +323,11 @@ export interface AssertionValidationConfig {
   androidPlayIntegrityUrl: string;
   androidPlayStoreCertificateHash: string;
   androidSigningCertificateDigests: string[];
+  /**
+   * Getter of the /e/OS verified boot keys, included in {@link trustedSelfSignedBootKeys}: only used to
+   * report the OS in the telemetry of the hardware key attestation fallback.
+   */
+  eOsBootKeys?: () => ReadonlySet<string>;
   googleAppCredentialsEncoded: string;
   googlePublicKeys: string[];
   httpRequestTimeout: number;
@@ -331,7 +338,7 @@ export interface AssertionValidationConfig {
   iodeOsBootKeys?: () => ReadonlySet<string>;
   iosBundleIdentifiers: string[];
   iOsTeamIdentifier: string;
-  /** Getter of the allowed verified boot keys of the self-signed OS (GrapheneOS and iodéOS). */
+  /** Getter of the allowed verified boot keys of the self-signed OS (GrapheneOS, iodéOS and /e/OS). */
   trustedSelfSignedBootKeys: () => ReadonlySet<string>;
 }
 
@@ -379,6 +386,7 @@ export const verifyAndroidAssertion: (input: {
           integrityAssertion,
           keyAttestationConfig: {
             androidCrlUrl: config.androidCrlUrl,
+            eOsBootKeys: config.eOsBootKeys?.(),
             googlePublicKeys: config.googlePublicKeys,
             httpRequestTimeout: config.httpRequestTimeout,
             iodeOsBootKeys: config.iodeOsBootKeys?.(),

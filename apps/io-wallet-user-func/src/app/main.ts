@@ -55,6 +55,7 @@ import {
   AssertionValidationConfig,
   MobileAttestationService,
 } from "@/infra/mobile-attestation-service";
+import { EOsAllowlist } from "@/infra/mobile-attestation-service/android/eos-allowlist";
 import { GrapheneOsAllowlist } from "@/infra/mobile-attestation-service/android/grapheneos-allowlist";
 import { IodeOsAllowlist } from "@/infra/mobile-attestation-service/android/iodeos-allowlist";
 import { PidIssuerClient } from "@/infra/pid-issuer/client";
@@ -144,10 +145,21 @@ const iodeOsAllowlist = new IodeOsAllowlist({
   cacheFile: path.join(os.tmpdir(), "iodeos-attestation-keys.json"),
 });
 iodeOsAllowlist.startAutoRefresh();
+// Official /e/OS verified boot keys, downloaded from https://e.foundation/play-integrity-alternative/attestation.json
+// and accepted only when signed by the pinned /e/OS key
+const eOsAllowlist = new EOsAllowlist({
+  cacheFile: path.join(os.tmpdir(), "eos-attestation-keys.json"),
+});
+eOsAllowlist.startAutoRefresh();
 // The self-signed OS are accepted when their verified boot key is in one of the official lists
 const trustedSelfSignedBootKeys = () =>
-  new Set([...grapheneOsAllowlist.getKeys(), ...iodeOsAllowlist.getKeys()]);
+  new Set([
+    ...grapheneOsAllowlist.getKeys(),
+    ...iodeOsAllowlist.getKeys(),
+    ...eOsAllowlist.getKeys(),
+  ]);
 const iodeOsBootKeys = () => iodeOsAllowlist.getKeys();
+const eOsBootKeys = () => eOsAllowlist.getKeys();
 
 const mobileAttestationService = new MobileAttestationService(
   config.attestationService,
@@ -163,6 +175,7 @@ const assertionValidationConfig: AssertionValidationConfig = {
     config.attestationService.androidPlayStoreCertificateHash,
   androidSigningCertificateDigests:
     config.attestationService.androidSigningCertificateDigests,
+  eOsBootKeys,
   googleAppCredentialsEncoded:
     config.attestationService.googleAppCredentialsEncoded,
   googlePublicKeys: config.attestationService.googlePublicKeys,

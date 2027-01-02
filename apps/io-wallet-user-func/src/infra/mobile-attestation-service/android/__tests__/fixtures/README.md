@@ -26,3 +26,7 @@ Do not reformat these files, otherwise the signatures become invalid.
   chains exported by ITW Att Auditor on a Pixel 8 running iodéOS with a locked bootloader (StrongBox, RKP, app attest key);
   `google-oriole-iodeos-sb-factory-expired-root.pem` and `google-bluejay-iodeos-sb-factory-expired-root.pem` are the registration
   chains of a Pixel 6 and a Pixel 6a running iodéOS (StrongBox, factory provisioned key, old Google RSA root certificate).
+- `eos-attestation.json`, `eos-attestation.json.sig` and `eos-allowed_signers` are the real files published by e Foundation
+  and Murena at https://e.foundation/play-integrity-alternative/ (downloaded on 2027-01-02): the list of the verified boot keys
+  of the official /e/OS builds (timestamp 1795514116), its OpenSSH signature (namespace "attestation keys") and the
+  Ed25519 list-signing key of device-OS-app-integrity@e.foundation.

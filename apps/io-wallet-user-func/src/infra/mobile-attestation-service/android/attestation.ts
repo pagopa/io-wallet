@@ -82,7 +82,7 @@ interface VerifyAttestationParams {
    * verified otherwise. See also {@link VerifyAttestationParams.requireSignatureDigests}.
    */
   signatureDigests?: string[];
-  /** Hex encoded verified boot keys of the allowed self-signed OS (GrapheneOS and iodéOS). */
+  /** Hex encoded verified boot keys of the allowed self-signed OS (GrapheneOS, iodéOS and /e/OS). */
   trustedSelfSignedBootKeys?: ReadonlySet<string>;
   x509Chain: readonly X509Certificate[];
 }
@@ -508,7 +508,7 @@ const extractExtension = (certificate: X509Certificate, oid: string) => {
  * 3) Failed
  *
  * Following the GrapheneOS attestation compatibility guide, a self-signed OS is accepted when its
- * verified boot key is one of the official GrapheneOS or iodéOS ones, while no patch level is enforced.
+ * verified boot key is one of the official GrapheneOS, iodéOS or /e/OS ones, while no patch level is enforced.
  * The app signing certificate is the only app integrity proof for a self-signed OS, as the
  * Play Integrity app recognition verdict is not available, thus it is required in that case.
  * An OS whose verified boot key is a public test key, either of AOSP or of a manufacturer, is rejected

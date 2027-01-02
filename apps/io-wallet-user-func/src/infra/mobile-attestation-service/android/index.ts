@@ -147,6 +147,8 @@ export interface AndroidAssertionParams {
  */
 export interface AndroidKeyAttestationConfig {
   androidCrlUrl: string;
+  /** The /e/OS verified boot keys, also in trustedSelfSignedBootKeys, to report the OS in the telemetry. */
+  eOsBootKeys?: ReadonlySet<string>;
   googlePublicKeys: string[];
   httpRequestTimeout: number;
   /** The iodéOS verified boot keys, also in trustedSelfSignedBootKeys, to report the OS in the telemetry. */
@@ -265,7 +267,7 @@ const validateKeyAttestationAssertion = (
  * verdicts that are not valid, it allows to tell the Play Integrity failures from the fallback recoveries:
  * - playIntegrity: why the fallback was used, i.e. the token was missing, its verdict was not valid or the
  *   Play Integrity service was not available;
- * - os: the OS running on the device, i.e. GrapheneOS, iodéOS or the stock OS.
+ * - os: the OS running on the device, i.e. GrapheneOS, iodéOS, /e/OS or the stock OS.
  * @param params - The assertion parameters
  * @param playIntegrityError - The error of the Play Integrity verification
  * @param deviceDetails - The device details of the accepted key attestation
@@ -286,7 +288,12 @@ const emitFallbackSucceeded = (
                 deviceDetails.verifiedBootKey,
               )
             ? "iodeos"
-            : "grapheneos",
+            : deviceDetails.verifiedBootKey !== undefined &&
+                params.keyAttestationConfig.eOsBootKeys?.has(
+                  deviceDetails.verifiedBootKey,
+                )
+              ? "eos"
+              : "grapheneos",
       playIntegrity: !params.integrityAssertion
         ? "missing"
         : playIntegrityError instanceof ExternalServiceError
@@ -298,7 +305,7 @@ const emitFallbackSucceeded = (
 /**
  * Validates an Android integrity assertion. The Play Integrity token is verified first and, as fallback
  * when it is not provided or not valid, the fresh key attestation sent along with it, following the
- * GrapheneOS attestation compatibility guide: this allows devices running GrapheneOS or iodéOS with a
+ * GrapheneOS attestation compatibility guide: this allows devices running GrapheneOS, iodéOS or /e/OS with a
  * locked bootloader, for which the Play Integrity verdict is not available.
  * https://grapheneos.org/articles/attestation-compatibility-guide
  * @param params - The assertion parameters

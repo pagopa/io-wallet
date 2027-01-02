@@ -1,0 +1,74 @@
+{
+  "verifiedBootKeys": [
+    "9ba0f20d964e0c638028acdac09a7f4675f12f295861512ef88d9b11a3f45094",
+    "c31e6ae2f6860a3f73e0b7451790d1b9d53a6560ba5ae9e258fbed58b39691d7",
+    "bf7cb6d5ea5327cba4ad35a5ae709131cfad52b318319c90e07a6e3be4dcb175"
+  ],
+  "timestamp": 1795514116,
+  "version": 1,
+  "os": "/e/OS",
+  "vendor": "Murena",
+  "releaseType": "official",
+  "devices": [
+    {
+      "device": "Fairphone 5",
+      "codename": "FP5",
+      "verifiedBootKey": "9ba0f20d964e0c638028acdac09a7f4675f12f295861512ef88d9b11a3f45094",
+      "verifiedBootState": "green"
+    },
+    {
+      "device": "Fairphone 6",
+      "codename": "FP6",
+      "verifiedBootKey": "9ba0f20d964e0c638028acdac09a7f4675f12f295861512ef88d9b11a3f45094",
+      "verifiedBootState": "green"
+    },
+    {
+      "device": "SHIFTphone 8",
+      "codename": "otter",
+      "verifiedBootKey": "9ba0f20d964e0c638028acdac09a7f4675f12f295861512ef88d9b11a3f45094",
+      "verifiedBootState": "green"
+    },
+    {
+      "device": "Gigaset GS6",
+      "codename": "GS6_Venus",
+      "verifiedBootKey": "c31e6ae2f6860a3f73e0b7451790d1b9d53a6560ba5ae9e258fbed58b39691d7",
+      "verifiedBootState": "green"
+    },
+    {
+      "device": "Teracube Emerald",
+      "codename": "emerald",
+      "verifiedBootKey": "bf7cb6d5ea5327cba4ad35a5ae709131cfad52b318319c90e07a6e3be4dcb175",
+      "verifiedBootState": "green"
+    },
+    {
+      "device": "Teracube Sapphire",
+      "codename": "sapphire",
+      "verifiedBootKey": "bf7cb6d5ea5327cba4ad35a5ae709131cfad52b318319c90e07a6e3be4dcb175",
+      "verifiedBootState": "green"
+    },
+    {
+      "device": "Google Pixel 7",
+      "codename": "panther",
+      "verifiedBootKey": "bf7cb6d5ea5327cba4ad35a5ae709131cfad52b318319c90e07a6e3be4dcb175",
+      "verifiedBootState": "yellow"
+    },
+    {
+      "device": "Google Pixel 8",
+      "codename": "shiba",
+      "verifiedBootKey": "bf7cb6d5ea5327cba4ad35a5ae709131cfad52b318319c90e07a6e3be4dcb175",
+      "verifiedBootState": "yellow"
+    },
+    {
+      "device": "Google Pixel 5",
+      "codename": "redfin",
+      "verifiedBootKey": "bf7cb6d5ea5327cba4ad35a5ae709131cfad52b318319c90e07a6e3be4dcb175",
+      "verifiedBootState": "yellow"
+    },
+    {
+      "device": "Google Pixel Tablet",
+      "codename": "tangorpro",
+      "verifiedBootKey": "bf7cb6d5ea5327cba4ad35a5ae709131cfad52b318319c90e07a6e3be4dcb175",
+      "verifiedBootState": "yellow"
+    }
+  ]
+}
